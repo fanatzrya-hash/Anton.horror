@@ -180,7 +180,13 @@ func build_house():
  for i in range(10):
   box("Stair "+str(i),Vector3(-5.4+i*.52,.2+i*.36,3.4),Vector3(.60,.25,2.1),Color(.34,.23,.15))
  for side in [-1,1]:
-  decor("Stair rail",Vector3(-5.45+side*.82,1.85,3.4),Vector3(.10,3.5,.10),Color(.22,.14,.09))
+  # Sloped handrails follow the full stair run; short balusters sit below them.
+  var rail=decor("Stair handrail",Vector3(-3.05,2.25,3.4+side*.92),Vector3(5.15,.13,.13),Color(.20,.13,.085))
+  rail.rotation.z=deg_to_rad(28.0)
+  for step in range(10):
+   decor("Stair baluster",Vector3(-5.25+step*.48,.52+step*.34,3.4+side*.88),Vector3(.075,.72,.075),Color(.19,.12,.08))
+  decor("Stair newel post",Vector3(-5.45,.48,3.4+side*.92),Vector3(.18,.95,.18),Color(.18,.11,.075))
+  decor("Stair newel cap",Vector3(-5.45,1.0,3.4+side*.92),Vector3(.25,.12,.25),Color(.30,.20,.12))
  # Living room furniture
  box("Sofa base",Vector3(-5.5,.48,-3.7),Vector3(2.8,.65,1.05),Color(.20,.10,.09))
  box("Sofa back",Vector3(-5.5,1.0,-4.12),Vector3(2.8,.95,.25),Color(.25,.13,.12))
@@ -253,6 +259,14 @@ func build_house():
  upper_door.rotation.y=deg_to_rad(18.0)
  decor("Upper door inset",Vector3(3.07,5.18,2.48),Vector3(.035,2.12,.70),Color(.25,.16,.11))
  decor("Upper door handle",Vector3(3.17,5.12,2.88),Vector3(.06,.12,.12),Color(.55,.38,.16))
+ # Weathered trim, picture ledges and old-house details around the staircase.
+ for y in [1.32,2.62,4.35,5.75]:
+  decor("Stairwell wall moulding",Vector3(-7.82,y,3.4),Vector3(.08,.06,3.2),Color(.17,.115,.08))
+ for z in [2.0,4.8]:
+  decor("Stair landing trim",Vector3(-5.8,3.9,z),Vector3(2.2,.12,.12),Color(.18,.12,.08))
+ # Scuffed patches and dark timber edging around the stair opening.
+ decor("Landing edge timber",Vector3(-3.1,3.91,2.05),Vector3(5.0,.12,.16),Color(.14,.09,.06))
+ decor("Landing edge timber",Vector3(-3.1,3.91,4.68),Vector3(5.0,.12,.16),Color(.14,.09,.06))
  # A few small objects break up the empty counters and make the rooms readable.
  decor("Kitchen chopping board",Vector3(4.55,1.13,-.78),Vector3(.62,.055,.38),Color(.42,.28,.16))
  decor("Ceramic bowl",Vector3(5.85,1.18,-.82),Vector3(.34,.14,.34),Color(.48,.43,.36))
