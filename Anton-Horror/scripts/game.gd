@@ -14,12 +14,17 @@ var msg_time=0.0
 var water_level=0.0
 var water_mesh:MeshInstance3D
 var caught=false
+var settings_config=ConfigFile.new()
+var master_volume=0.8
+var camera_sensitivity=1.0
 
 func _ready():
  randomize()
+ _load_user_settings()
  build_house()
  player=CharacterBody3D.new()
  player.set_script(PLAYER)
+ player.look_sensitivity_scale=camera_sensitivity
  player.position=Vector3(0,1,4.5)
  add_child(player)
  player.set_physics_process(false)
@@ -267,10 +272,83 @@ func show_menu():
  hint.size=Vector2(780,35)
  menu.add_child(hint)
 
+func _load_user_settings():
+ settings_config.load("user://settings.cfg")
+ master_volume=float(settings_config.get_value("audio","master_volume",0.8))
+ camera_sensitivity=float(settings_config.get_value("controls","camera_sensitivity",1.0))
+ _apply_master_volume()
+
+func _save_user_settings():
+ settings_config.set_value("audio","master_volume",master_volume)
+ settings_config.set_value("controls","camera_sensitivity",camera_sensitivity)
+ settings_config.save("user://settings.cfg")
+
+func _apply_master_volume():
+ var bus=AudioServer.get_bus_index("Master")
+ if bus>=0:
+  AudioServer.set_bus_volume_db(bus,linear_to_db(max(master_volume,0.001)))
+
 func show_settings():
  var d=AcceptDialog.new()
  d.title="Настройки"
- d.dialog_text="Мобильная графика: GL Compatibility\nУправление: сенсорное + клавиатура\nЗвук: тревожная фоновая атмосфера"
+ d.size=Vector2i(560,330)
+ var content=VBoxContainer.new()
+ content.add_theme_constant_override("separation",14)
+ content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ content.offset_left=22
+ content.offset_top=18
+ content.offset_right=-22
+ content.offset_bottom=-54
+ d.add_child(content)
+
+ var audio_title=Label.new()
+ audio_title.text="ГРОМКОСТЬ"
+ content.add_child(audio_title)
+ var audio_row=HBoxContainer.new()
+ content.add_child(audio_row)
+ var audio_label=Label.new()
+ audio_label.text="Общая громкость"
+ audio_label.custom_minimum_size.x=170
+ audio_row.add_child(audio_label)
+ var audio_slider=HSlider.new()
+ audio_slider.min_value=0.0
+ audio_slider.max_value=1.0
+ audio_slider.step=0.05
+ audio_slider.value=master_volume
+ audio_slider.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+ audio_row.add_child(audio_slider)
+ audio_slider.value_changed.connect(func(value):
+  master_volume=value
+  _apply_master_volume()
+  _save_user_settings()
+ )
+
+ var controls_title=Label.new()
+ controls_title.text="УПРАВЛЕНИЕ"
+ content.add_child(controls_title)
+ var sensitivity_row=HBoxContainer.new()
+ content.add_child(sensitivity_row)
+ var sensitivity_label=Label.new()
+ sensitivity_label.text="Чувствительность камеры"
+ sensitivity_label.custom_minimum_size.x=170
+ sensitivity_row.add_child(sensitivity_label)
+ var sensitivity_slider=HSlider.new()
+ sensitivity_slider.min_value=0.5
+ sensitivity_slider.max_value=2.0
+ sensitivity_slider.step=0.05
+ sensitivity_slider.value=camera_sensitivity
+ sensitivity_slider.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+ sensitivity_row.add_child(sensitivity_slider)
+ sensitivity_slider.value_changed.connect(func(value):
+  camera_sensitivity=value
+  if is_instance_valid(player):
+   player.look_sensitivity_scale=camera_sensitivity
+  _save_user_settings()
+ )
+
+ var note=Label.new()
+ note.text="Настройки сохраняются автоматически."
+ content.add_child(note)
  add_child(d)
  d.popup_centered()
 
