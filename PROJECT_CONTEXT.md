@@ -1,6 +1,6 @@
 # ANTON HORROR — PROJECT HANDOFF
 
-Last updated: 2026-12-23
+Last updated: 2026-12-23 (maintenance pass 2)
 
 ## Purpose
 A first-person 3D horror/sandbox game for Android, made with Godot 4.3. Working title: **АНТОН: БАБУШКА И ДЕД**. The player controls Anton in a two-storey family house. Household interactions increase chaos/anger; grandparents react and can chase the player. Hiding is part of the loop.
@@ -34,12 +34,12 @@ The previous repository was `fanatzrya-hash/abysside`. Only the Anton-Horror fol
 - Anger/chaos HUD, prompts, spreading-water visual, caught/game-over overlay.
 - Procedural ambient audio using AudioStreamGenerator.
 - Main menu and basic settings dialog.
-- Keyboard E interaction and H hide controls are being added in the current maintenance pass; confirm the latest commit before assuming the change is present.
+- Keyboard E interaction and H hide controls are present. H and the mobile hide button now require proximity to a hiding prop; exiting a hiding place is allowed from inside.
 
 ## Current known limitations / quality status
 This is still a playable prototype, not a finished production game. The house, NPCs and props are mostly primitive/procedural meshes. There are **no imported third-party character models, environment packs, or PBR texture packs yet**. Do not claim otherwise. Visual quality needs a deliberate art pass: coherent materials/textures, stronger lighting/post-processing, better character silhouettes/animations, audio cues, UI scaling and mobile performance testing.
 
-NPC pursuit currently uses direct movement toward the player, not a full NavigationAgent/pathfinding system. Test whether they get blocked by walls/furniture. Touch controls use fixed screen positions and need testing across aspect ratios/resolutions. The game has not yet been verified on a physical Android device.
+NPC pursuit currently uses direct movement toward the player, not a full NavigationAgent/pathfinding system. Test whether they get blocked by walls/furniture. Touch controls use fixed screen positions and need testing across aspect ratios/resolutions. The game has not yet been verified on a physical Android device. The upper floor was previously blocked by a continuous collision floor; it has now been split around the staircase. This layout change still needs an in-game navigation test.
 
 ## CI history and active issue
 Latest inspected workflow run before the current maintenance commit:
@@ -49,9 +49,10 @@ Latest inspected workflow run before the current maintenance commit:
 - Godot template installation: passed.
 - Project import: passed.
 - Headless main-scene smoke test: passed.
-- APK export: failed because the Android preset mixed an empty debug-keystore path with non-empty debug username/password. Godot reported: “Either Debug Keystore, Debug User AND Debug Password settings must be configured OR none of them.”
+- APK export on run 51394057261: failed because `gradle_build/min_sdk` and `gradle_build/target_sdk` were set while `gradle_build/use_gradle_build=false`. Godot reported that these SDK overrides are only valid when Gradle Build is enabled.
+- The debug-keystore fields are now all empty together, avoiding the earlier mixed-configuration error.
 
-Maintenance fix: clear all three debug keystore fields together (`keystore/debug`, `keystore/debug_user`, `keystore/debug_password`) so Godot can use its default debug signing configuration. **This fix must be validated by a new Actions run; do not state that APK export works until the workflow succeeds and the artifact is visible.**
+Maintenance fix in this pass: removed the two unsupported SDK override fields and retained Godot's non-Gradle Android export path. **This must be validated by a new Actions run; do not state that APK export works until the workflow succeeds and the artifact is visible.**
 
 ## Safe asset sourcing
 Potential sources for future assets:
