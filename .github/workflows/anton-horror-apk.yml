@@ -5,8 +5,6 @@ on:
     paths:
       - 'Anton-Horror/**'
       - '.github/workflows/anton-horror-apk.yml'
-
-# Only the newest commit needs an APK build; older queued runs waste Android SDK downloads.
 concurrency:
   group: anton-android-${{ github.ref }}
   cancel-in-progress: true
@@ -41,7 +39,6 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME"
           export/android/android_sdk_path = "$ANDROID_HOME"
           EOF
-          cat ~/.config/godot/editor_settings-4.tres
       - name: Download Godot 4.3
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -O godot.zip
@@ -55,17 +52,8 @@ jobs:
           cp templates/templates/* ~/.local/share/godot/export_templates/4.3.stable/
           test -s ~/.local/share/godot/export_templates/4.3.stable/android_debug.apk
           test -s ~/.local/share/godot/export_templates/4.3.stable/android_release.apk
-          ls -lh ~/.local/share/godot/export_templates/4.3.stable/
       - name: Generate original horror ambience
         run: python3 tools/generate_ambience.py
-      - name: Download CC0 rigged grandparent characters
-        run: |
-          mkdir -p Anton-Horror/models/characters
-          curl -fL --retry 3 "https://grab3d.com/dl/cozy-villager-grandma-rigged/cozy-villager-grandma-rigged.glb" -o Anton-Horror/models/characters/grandma.glb
-          curl -fL --retry 3 "https://grab3d.com/dl/cozy-villager-grandpa-rigged/cozy-villager-grandpa-rigged.glb" -o Anton-Horror/models/characters/grandpa.glb
-          test "$(stat -c%s Anton-Horror/models/characters/grandma.glb)" -gt 100000
-          test "$(stat -c%s Anton-Horror/models/characters/grandpa.glb)" -gt 100000
-          ls -lh Anton-Horror/models/characters/
       - name: Import project
         working-directory: Anton-Horror
         run: ../godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --quit --verbose
