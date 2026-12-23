@@ -1,53 +1,90 @@
 #!/usr/bin/env python3
-"""Generate the game's original, loopable house-horror ambience (stdlib only)."""
-import math
-import random
-import struct
-import wave
+"""Generate original loop-safe horror music, house ambience and interaction SFX."""
+import math, random, struct, wave
 from pathlib import Path
 
 RATE = 22050
-SECONDS = 32
-COUNT = RATE * SECONDS
-OUT = Path(__file__).resolve().parents[1] / "Anton-Horror" / "audio" / "house_ambience.wav"
-OUT.parent.mkdir(parents=True, exist_ok=True)
+DURATION = 40.0
+ROOT = Path(__file__).resolve().parents[1] / "Anton-Horror" / "audio"
+ROOT.mkdir(parents=True, exist_ok=True)
 rng = random.Random(231223)
+N = int(RATE * DURATION)
 
-# A designed sound bed: filtered air/noise, low room resonance, dissonant bell-like
-# tones and slow movement. This is intentionally not a single oscillator tone.
-low_state = 0.0
-air_state = 0.0
-samples = []
-for i in range(COUNT):
-    t = i / RATE
-    noise = rng.uniform(-1.0, 1.0)
-    low_state += 0.0028 * (noise - low_state)
-    air_state += 0.045 * (noise - air_state)
-    filtered_air = air_state - low_state
-    swell = 0.56 + 0.22 * math.sin(2 * math.pi * t / 17.0) + 0.12 * math.sin(2 * math.pi * t / 7.3)
-    room = 0.14 * math.sin(2 * math.pi * 41.2 * t) + 0.075 * math.sin(2 * math.pi * 55.0 * t + 0.18 * math.sin(t * 0.31))
-    room += 0.025 * math.sin(2 * math.pi * 82.4 * t + math.sin(t * 0.17))
-    music_box = 0.0
-    for start, freq, amp in ((2,392.0,.052),(8,311.13,.052),(14,261.63,.058),(21,349.23,.05),(27,293.66,.048)):
-        age = t - start
-        if 0.0 <= age < 4.5:
-            env = math.exp(-age * 0.88) * min(age * 5.0, 1.0)
-            music_box += amp * env * (math.sin(2*math.pi*freq*age) + .28*math.sin(2*math.pi*freq*2.71*age))
-    metallic = 0.0
-    for start, freq in ((11,620.0),(24,510.0)):
-        age = t - start
-        if 0.0 <= age < 3.8:
-            env = math.sin(math.pi * age / 3.8) ** 2
-            metallic += .018 * env * math.sin(2*math.pi*(freq*age + 18*math.sin(age*1.1)))
-    value = 0.17 * swell * filtered_air + 0.095 * low_state + room + music_box + metallic
-    # Short edge fades make looping safe; the sound itself remains atmospheric.
-    fade = min(1.0, t / 0.7, (SECONDS - t) / 0.7)
-    value = math.tanh(value * 1.8) * max(0.0, fade) * 0.78
-    samples.append(max(-32767, min(32767, int(value * 32767))))
+def write_wav(name, left, right=None):
+    if right is None:
+        right = left
+    path = ROOT / name
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(RATE)
+        frames = bytearray()
+        for a,b in zip(left,right):
+            frames += struct.pack("<hh", max(-32767,min(32767,int(a*32767))), max(-32767,min(32767,int(b*32767))))
+        w.writeframes(frames)
+    print(f"Generated {path} ({path.stat().st_size} bytes)")
 
-with wave.open(str(OUT), "wb") as wav:
-    wav.setnchannels(1)
-    wav.setsampwidth(2)
-    wav.setframerate(RATE)
-    wav.writeframes(b"".join(struct.pack("<h", sample) for sample in samples))
-print(f"Generated {OUT} ({OUT.stat().st_size} bytes)")
+# A slow, dissonant original score: bowed-like layered tones, sparse detuned piano
+# notes and distant metallic harmonics. No copyrighted melody or sampled material.
+music_l=[]; music_r=[]
+notes = [(0,55.0),(7.5,58.27),(15.0,51.91),(22.5,61.74),(30.0,55.0),(36.0,49.0)]
+for i in range(N):
+    t=i/RATE
+    fade=min(1.0,t/1.2,(DURATION-t)/1.2)
+    slow=0.5+0.5*math.sin(2*math.pi*t/19.0)
+    pad=0.0
+    for start,f in notes:
+        age=t-start
+        if 0<=age<9.0:
+            env=min(1.0,age/1.8)*math.exp(-max(0,age-5.0)*0.45)
+            vibr=1.0+0.0025*math.sin(t*0.42+f)
+            pad += env*(0.095*math.sin(2*math.pi*f*vibr*t)+0.048*math.sin(2*math.pi*f*1.498*t+0.3)+0.023*math.sin(2*math.pi*f*2.01*t))
+    # Sparse high notes with long decays create an uneasy, music-box-like motif.
+    bell=0.0
+    for start,f in ((3.0,392.0),(10.5,311.13),(18.0,349.23),(25.5,293.66),(33.0,370.0)):
+        age=t-start
+        if 0<=age<5.0:
+            env=(1-math.exp(-age*12))*math.exp(-age*0.82)
+            bell += env*(0.035*math.sin(2*math.pi*f*age)+0.012*math.sin(2*math.pi*f*2.76*age))
+    pulse=(0.5+0.5*math.sin(2*math.pi*t/5.7))**5
+    sub=0.075*math.sin(2*math.pi*37.0*t+0.3*math.sin(t*.21))
+    trem=0.018*math.sin(2*math.pi*73.4*t)*pulse
+    v=math.tanh((pad+bell+sub+trem)*1.45)*fade*0.74
+    music_l.append(v*(0.96+0.04*math.sin(t*.17)))
+    music_r.append(v*(0.96+0.04*math.sin(t*.19+1.2)))
+write_wav("horror_music.wav",music_l,music_r)
+
+# House ambience: soft filtered air, low structural resonance, irregular creaks
+# and occasional distant knocks. Kept below the score so it does not mask it.
+air_l=[]; air_r=[]
+lp_l=lp_r=0.0
+for i in range(N):
+    t=i/RATE
+    nl=rng.uniform(-1,1); nr=rng.uniform(-1,1)
+    lp_l += .018*(nl-lp_l); lp_r += .018*(nr-lp_r)
+    air=0.11*(lp_l+lp_r)+0.028*math.sin(2*math.pi*42.0*t)+0.018*math.sin(2*math.pi*56.0*t+math.sin(t*.13))
+    wind=.035*math.sin(2*math.pi*.075*t)*math.sin(2*math.pi*8.2*t)
+    creak=0.0
+    for start,f in ((6.2,188),(13.8,146),(27.1,212),(35.2,164)):
+        age=t-start
+        if 0<=age<1.6:
+            env=math.sin(math.pi*age/1.6)**1.5
+            creak += .035*env*math.sin(2*math.pi*(f+24*math.sin(age*3))*age)
+    knock=0.0
+    for start in (9.3,23.7,31.4):
+        age=t-start
+        if 0<=age<.34:
+            knock += .055*math.exp(-age*17)*math.sin(2*math.pi*(74+age*95)*age)
+    fade=min(1.0,t/.8,(DURATION-t)/.8)
+    base=math.tanh((air+wind+creak+knock)*1.7)*fade*.58
+    air_l.append(base); air_r.append(base*.93)
+write_wav("house_ambience.wav",air_l,air_r)
+
+# Small one-shot cues: low wooden knock and a short, restrained creak.
+def sfx(name, seconds, fn):
+    count=int(RATE*seconds); a=[]; b=[]
+    for i in range(count):
+        t=i/RATE; v=fn(t)
+        env=min(1.0,t/.012,max(0.0,(seconds-t)/.05))
+        a.append(math.tanh(v)*env*.55); b.append(math.tanh(v)*env*.52)
+    write_wav(name,a,b)
+sfx("wood_knock.wav",.55,lambda t: (math.exp(-t*11)*(.55*math.sin(2*math.pi*68*t)+.18*math.sin(2*math.pi*113*t))))
+sfx("door_creak.wav",1.8,lambda t: (math.sin(math.pi*t/1.8)**1.6)*(.25*math.sin(2*math.pi*(92+22*math.sin(t*2))*t)+.08*math.sin(2*math.pi*181*t)))
