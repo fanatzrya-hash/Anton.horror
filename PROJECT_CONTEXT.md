@@ -173,3 +173,18 @@ The pair is not stylistically identical in technical detail (Granny is extremely
 - This is a material/lighting improvement using procedural shaders, not a finished art pass and not a substitute for imported props/textures. It must pass Godot 4.3 shader compilation and be checked on Android for frame rate and visual appearance.
 - Keep Android on GL Compatibility for broad device support; target a medium preset (readable textures, moderate shadow distance, restrained fog, no expensive desktop-only effects).
 - The actual two approved model binaries are NOT yet present in the repository. Do not mark the character task complete until the user-approved exact files are obtained, committed under `Anton-Horror/models/characters/`, imported by Godot, and visibly verified in the scene. The environment used in this session cannot resolve external model download hosts, so no binary has been fabricated or silently substituted.
+
+
+## Actual progress update — 2026-12-23 (audio + house pass)
+
+- Replaced the earlier ambience-only generator with a multi-asset original audio generator. It now generates:
+  - `audio/horror_music.wav`: 40-second stereo original dissonant score with slow layered low strings/drone and sparse high bell-like notes.
+  - `audio/house_ambience.wav`: 40-second stereo room tone, filtered air, low structural resonance, irregular creaks and distant knocks.
+  - `audio/wood_knock.wav` and `audio/door_creak.wav`: short original interaction cues.
+- Updated AudioManager to create separate Music, Ambience and SFX buses, start music and ambience at app launch (including main menu), and expose master/music volume controls and one-shot SFX.
+- Updated settings persistence/UI to include a separate music volume slider.
+- Expanded the procedural house pass with timber baseboards, ceiling joists, door jambs/lintels, a hall runner and rug border, upstairs trim and a bedside lamp/light. Existing procedural surface shaders and lighting changes remain.
+- Added SFX calls for interactions and capture events.
+- The CI workflow already runs `tools/generate_ambience.py` before Godot import, so the newly generated WAVs should be included in the APK. This is not yet verified by a completed build or device playback test.
+- Current environment attachments include `Granny.glb` plus a Grandpa FBX and 4K colour/normal/roughness/metallic maps. The Grandpa FBX is present as a local uploaded attachment; do not assume it is a final mesh until imported and inspected in Godot. These binary assets have not yet been committed into the GitHub branch. The current GitHub connector supports text file writes and Git blobs but not direct local-file upload; an actual binary upload path still needs to be completed. Do not mark model integration complete.
+- House quality remains a procedural prototype with more detail, not a fully asset-authored interior. Further improvement should focus on a consistent material/prop set, not just adding more primitive boxes.
