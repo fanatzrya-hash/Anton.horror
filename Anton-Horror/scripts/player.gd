@@ -3,6 +3,7 @@ var mobile_move={"forward":false,"back":false,"left":false,"right":false}
 var mobile_sprint=false
 var hidden=false
 var pitch=0.0
+var look_sensitivity_scale=1.0
 var bob_time=0.0
 func _ready():
  var c=CollisionShape3D.new()
@@ -23,15 +24,15 @@ func _ready():
  h.add_child(cam)
 func _unhandled_input(e):
  if e is InputEventMouseMotion and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and not hidden:
-  rotate_y(-e.relative.x*0.0025)
-  pitch=clamp(pitch-e.relative.y*0.0025,-1.3,1.3)
+  rotate_y(-e.relative.x*0.0025*look_sensitivity_scale)
+  pitch=clamp(pitch-e.relative.y*0.0025*look_sensitivity_scale,-1.3,1.3)
   $Head.rotation.x=pitch
  if e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:
   Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 func _input(e):
  if e is InputEventScreenDrag and e.position.x>get_viewport().size.x*0.38 and e.position.x<get_viewport().size.x*0.78 and not hidden:
-  rotate_y(-e.relative.x*0.004)
-  pitch=clamp(pitch-e.relative.y*0.004,-1.3,1.3)
+  rotate_y(-e.relative.x*0.004*look_sensitivity_scale)
+  pitch=clamp(pitch-e.relative.y*0.004*look_sensitivity_scale,-1.3,1.3)
   $Head.rotation.x=pitch
 func set_mobile_move(k,v): mobile_move[k]=v
 func hide_in_closet(): hidden=!hidden
