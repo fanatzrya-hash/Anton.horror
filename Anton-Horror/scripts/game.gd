@@ -304,7 +304,7 @@ func build_house():
   glow.light_color=Color(1.0,.48,.22)
   glow.light_energy=.34
   glow.omni_range=3.6
-  glow.shadow_enabled=true
+  glow.shadow_enabled=false
   add_child(glow)
  # Worn ceiling fixture in the centre of the downstairs hall.
  decor("Ceiling lamp mount",Vector3(0,6.56,-.5),Vector3(.58,.12,.58),Color(.16,.12,.09))
@@ -321,7 +321,7 @@ func build_house():
  ceiling_light.light_color=Color(1.0,.66,.42)
  ceiling_light.light_energy=.52
  ceiling_light.omni_range=6.5
- ceiling_light.shadow_enabled=true
+ ceiling_light.shadow_enabled=false
  add_child(ceiling_light)
  # Faded runner rug and small floorboards in the main hall.
  decor("Hall runner",Vector3(0,.085,2.0),Vector3(2.0,.025,5.4),Color(.22,.075,.065))
@@ -411,7 +411,7 @@ func build_house():
   l.position=p
   l.light_color=Color(1,.70,.46)
   l.light_energy=.68
-  l.shadow_enabled=true
+  l.shadow_enabled=false
   l.omni_range=6.5
   add_child(l)
  water_mesh=MeshInstance3D.new()
