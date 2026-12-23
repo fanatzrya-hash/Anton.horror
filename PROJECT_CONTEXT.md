@@ -247,3 +247,14 @@ The pair is not stylistically identical in technical detail (Granny is extremely
 - Verified the new APK includes the generated music, house ambience, wood knock and door creak imported audio samples.
 - Latest visual pass moved the house toward the reference's colder old-house look: desaturated grey/charcoal palette, multi-scale aged plaster, repeating wallpaper ornament, and preserved timber floor grain. This is still procedural shading and geometry, not an imported Granny house mesh.
 - No Granny/Grandpa binary model assets are present in this APK. The loaders are committed and tested in their missing-asset fallback state; exact model integration remains blocked on binary upload to the repository.
+
+
+## Asset handoff verification — 2026-12-23
+
+- Rechecked the current conversation uploads. Exact source assets are present:
+  - `Granny.glb` (280,944 bytes), with one skinned mesh and one animation clip.
+  - `Village_Character_Grandpa.fbx` (993,776 bytes).
+  - Grandpa 4K colour, normal, roughness and metallic maps.
+  - Granny face/body texture PNGs.
+- Both source archives were opened and their contents verified. Grandpa textures can be reduced to 2K WebP for Android packaging while retaining the original maps as source.
+- These files are available in the conversation runtime but are not yet tracked in Git. The currently available GitHub connector can create text/base64 blobs, but cannot directly stream a mounted binary file into Git. Do not mark the two character models as integrated until their binary files have been committed and the resulting APK inspected.
