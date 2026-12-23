@@ -137,3 +137,22 @@ These are source leads only. A link or license description is NOT proof that an 
 - The Android workflow now attempts to fetch the two rigged CC0 Cozy Villager GLBs from Grab3D at build time into `Anton-Horror/models/characters/`. The exact files are `grandma.glb` and `grandpa.glb`; the workflow checks both downloads are non-empty before import.
 - `grandparent.gd` now loads the corresponding GLB scene when present, searches recursively for its AnimationPlayer, and switches Idle/Walk/Run clips based on AI movement. The old primitive figure remains only as a fallback if the model asset is absent.
 - This download/import/runtime path is not yet verified. CI run #26 is pending; if the host blocks the downloads or the GLBs import differently than expected, inspect logs and correct the pipeline before claiming the models work.
+
+
+## Visual reference update — 2026-12-23 (owner-provided screenshots)
+
+The owner supplied two screenshots showing the intended Grandma/Grandpa visual target. Treat these screenshots as the primary art-direction reference:
+
+- Both characters should read as exaggerated, uncanny, semi-realistic stylized elderly humans, similar in broad visual language to the Granny and Grandpa Escape screenshots.
+- Grandma: elderly woman, expressive exaggerated face, pale/grey hair swept back, domestic dress/apron, distinctive silhouette; avoid cute friendly villager proportions.
+- Grandpa: tall thin elderly man, balding head, prominent moustache and exaggerated face, plain short-sleeve shirt with suspenders and dark trousers; slightly hunched, long-limbed silhouette.
+- Shared style: stylized-realistic game characters, detailed skin/clothing materials, readable facial features, strong facial expression, rigged body and usable idle/walk/run animations. Not primitive capsules, not toy/chibi figures, not cozy low-poly villagers.
+- Environment quality target: the screenshots' older mobile horror game aesthetic—coherent detailed interior, dark patterned/worn surfaces, readable lighting, textured walls/floors/furniture, not flat brown primitive boxes. Improve quality without copying proprietary Granny game assets.
+
+## Character asset decision correction
+
+- The previously selected Grab3D Cozy Villager Grandma/Grandpa are CC0 and rigged, but their cheerful, cute, flat-colour villager design is materially inconsistent with the owner's supplied reference. They are NOT approved for the final game and must not be used as the intended characters.
+- Removed their automatic CI download step and removed their model-loading integration from `grandparent.gd`; do not waste a build on those unsuitable placeholders.
+- Better research leads: Sketchfab "Old Village Granny" by Imagine (617 triangles, hand-painted, rigged, CC BY): https://sketchfab.com/3d-models/old-village-granny-0f2d99b04b1c4918a41c3834a0285891 ; Sketchfab "Old Village Grandpa - Stylized Character" by atomizr (CC BY, rigged, stylized semi-realistic 4K PBR per indexed asset description; original model page must be confirmed before download): search title on Sketchfab. These may still not be a perfect style match; inspect both model previews and license metadata before adopting.
+- Do not use extracted proprietary Granny game assets, even if reuploaded by a third party with a permissive-looking license. Prefer independently authored models with verifiable creator and license.
+- Do not report the characters as integrated until actual GLB/FBX files are in the repository, Godot imports them, materials and scale are checked, and animation clips are verified in-game.
