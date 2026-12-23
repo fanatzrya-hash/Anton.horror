@@ -156,3 +156,20 @@ The owner supplied two screenshots showing the intended Grandma/Grandpa visual t
 - Better research leads: Sketchfab "Old Village Granny" by Imagine (617 triangles, hand-painted, rigged, CC BY): https://sketchfab.com/3d-models/old-village-granny-0f2d99b04b1c4918a41c3834a0285891 ; Sketchfab "Old Village Grandpa - Stylized Character" by atomizr (CC BY, rigged, stylized semi-realistic 4K PBR per indexed asset description; original model page must be confirmed before download): search title on Sketchfab. These may still not be a perfect style match; inspect both model previews and license metadata before adopting.
 - Do not use extracted proprietary Granny game assets, even if reuploaded by a third party with a permissive-looking license. Prefer independently authored models with verifiable creator and license.
 - Do not report the characters as integrated until actual GLB/FBX files are in the repository, Godot imports them, materials and scale are checked, and animation clips are verified in-game.
+
+
+## User-confirmed final character asset choices — 2026-12-23
+
+The user explicitly approved the exact two candidate models previously linked and wants those exact models used, not substitutes or assistant-designed approximations:
+
+1. Grandma: Sketchfab "Old Village Granny" by Imagine — https://sketchfab.com/3d-models/old-village-granny-0f2d99b04b1c4918a41c3834a0285891 . Listing reports 617 triangles, hand-painted textures, rigged, CC BY. Preserve the downloaded model's supplied appearance and textures; do not redesign/rebuild the character. Credit the creator and model URL in the game credits.
+2. Grandpa: "Old Village Grandpa - Stylized Character" by atomizr — https://polyzon.org/model/sketchfab/sf-c36bbe5b39364afc95a75ed6d9517e28 . Listing reports CC-BY, downloadable GLB/GLTF, stylized semi-realistic clothing/skin PBR textures and rig. The exact original Sketchfab page/download endpoint still needs to be verified; do not substitute another model.
+
+The pair is not stylistically identical in technical detail (Granny is extremely low-poly at 617 triangles, Grandpa listing describes 4K PBR), so inspect both imported assets in Godot and preserve their authored looks rather than inventing matching redesigns. If necessary, adjust only scene lighting, material import settings and scale/position to integrate them, not their meshes/textures.
+
+## Medium visual quality pass
+
+- `Anton-Horror/scripts/game.gd` now assigns procedural surface materials to architecture: subtle plank/seam/grain variation on floors and stairs, restrained worn-wallpaper/plaster patterning on walls/partitions/ceiling, and more balanced ambient/fog/light levels with shadows enabled on key lights.
+- This is a material/lighting improvement using procedural shaders, not a finished art pass and not a substitute for imported props/textures. It must pass Godot 4.3 shader compilation and be checked on Android for frame rate and visual appearance.
+- Keep Android on GL Compatibility for broad device support; target a medium preset (readable textures, moderate shadow distance, restrained fog, no expensive desktop-only effects).
+- The actual two approved model binaries are NOT yet present in the repository. Do not mark the character task complete until the user-approved exact files are obtained, committed under `Anton-Horror/models/characters/`, imported by Godot, and visibly verified in the scene. The environment used in this session cannot resolve external model download hosts, so no binary has been fabricated or silently substituted.
