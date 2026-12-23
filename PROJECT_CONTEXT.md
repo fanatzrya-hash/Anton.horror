@@ -1,6 +1,6 @@
 # ANTON HORROR — PROJECT HANDOFF
 
-Last updated: 2026-12-23 (scope reset, landscape fix, first functional settings pass)
+Last updated: 2026-12-23 (audio/house pass and successful Android build)
 
 ## Project target — current agreed scope
 
@@ -12,8 +12,8 @@ The next acceptable milestone is a small but coherent horror game with only thes
 
 1. **Atmospheric main menu and audio**
    - Proper title screen with Play, Settings, Exit.
-   - Settings that actually work: master/music/SFX volume, camera sensitivity, and a small set of graphics options that are supported by the project.
-   - A real, licensed horror ambience/music loop (not generated sine-wave hum).
+   - Settings: master/music volume and camera sensitivity have been added; runtime/device behavior still needs verification.
+   - An original synthesized horror score and house ambience loop; generated WAV assets are now included in the CI export. Playback on a physical Android device remains unverified.
    - Audible in-game ambience and a small set of useful effects (house creaks, footsteps, interaction cues, pursuit tension).
 2. **Grandmother and grandfather character models**
    - Replace the current primitive capsule/sphere figures with real, appropriately licensed humanoid assets.
@@ -70,7 +70,7 @@ These are source leads only. A link or license description is NOT proof that an 
 ### Characters
 - Grandpa candidate: Poly Pizza model "Grandpa" by scaranto — FBX/GLTF, listed Public Domain (CC0): https://poly.pizza/m/mED3MPaQ6i
 - Elderly woman candidate: Sketchfab "Old Village Granny" by Imagine — low-poly, rigged, CC Attribution: https://sketchfab.com/3d-models/old-village-granny-0f2d99b04b1c4918a41c3834a0285891
-- The two candidates may not match stylistically. Inspect previews, download availability, license terms, model size, rig and animation clips before committing to either. Prefer a matched pair or cohesive style over using two visually unrelated models.
+- User-approved exact asset choices supersede the candidates above: Old Village Granny by Imagine and Old Village Grandpa by atomizr. See the approval section below. Do not substitute other models.
 - Do not use proprietary Granny game assets or rips.
 
 ### Audio
@@ -86,7 +86,7 @@ These are source leads only. A link or license description is NOT proof that an 
 
 ## CI/build status and honesty rules
 
-- A previous GitHub Actions run (ID `51395634045`) successfully exported and uploaded a Debug APK artifact. That proves export succeeded for that revision; it does not prove gameplay quality or physical-device compatibility.
+- GitHub Actions run `51405969935` completed successfully for code revision `b413805ab26c1a757353dffca100649bc12267ac`. All steps passed: Android SDK/toolchain, Godot templates, audio generation, import, smoke test, debug APK export, artifact upload. Artifact `ANTON-Android-APK` (29,192,294 bytes; artifact ID `17692573285`) is available from the run page. This proves export, not device playback or visual quality.
 - The APK the user tested exposed serious quality defects: vertical orientation, no audible music, and very primitive NPC/house visuals.
 - New development work must trigger a new CI run and inspect the first failing step/log. Do not claim APK is ready unless a successful run and uploaded artifact are verified.
 - A headless import/smoke test is not a substitute for in-game testing.
@@ -188,3 +188,30 @@ The pair is not stylistically identical in technical detail (Granny is extremely
 - The CI workflow already runs `tools/generate_ambience.py` before Godot import, so the newly generated WAVs should be included in the APK. This is not yet verified by a completed build or device playback test.
 - Current environment attachments include `Granny.glb` plus a Grandpa FBX and 4K colour/normal/roughness/metallic maps. The Grandpa FBX is present as a local uploaded attachment; do not assume it is a final mesh until imported and inspected in Godot. These binary assets have not yet been committed into the GitHub branch. The current GitHub connector supports text file writes and Git blobs but not direct local-file upload; an actual binary upload path still needs to be completed. Do not mark model integration complete.
 - House quality remains a procedural prototype with more detail, not a fully asset-authored interior. Further improvement should focus on a consistent material/prop set, not just adding more primitive boxes.
+
+
+## Verified build — 2026-12-23
+
+- Run: https://github.com/fanatzrya-hash/Anton.horror/actions/runs/51405969935
+- Result: success.
+- Artifact name: `ANTON-Android-APK`.
+- Artifact size: 29,192,294 bytes.
+- Artifact ID: `17692573285`.
+- Steps confirmed successful: Android toolchain, Godot export templates, generated audio, project import, smoke test, debug APK export, artifact upload.
+- Important: this is a successful export of the code revision at `b413805ab26c1a757353dffca100649bc12267ac`. The later handoff-only documentation commit does not change the APK. It has not been installed or listened to on a physical Android device.
+
+## Asset files supplied in conversation
+
+- Grandma archive `old-village-granny.zip`: `source/Granny.glb` plus two original texture images. A standalone `Granny.glb` was also supplied.
+- Grandpa archive `Village_Character_Grandpa.zip`: `Village_Character_Grandpa.fbx` plus colour, metallic, normal and roughness 4K maps.
+- The files are available in the active conversation runtime at the time of this handoff, but are NOT yet committed into the repository. Do not claim either character is integrated. Need a verified binary-asset transfer into GitHub, then import and inspect in Godot.
+- Current `grandparent.gd` still constructs primitive capsule/sphere characters. This is a known major unfinished requirement, not a completed model integration.
+- The current procedural house is still prototype geometry. Trim, lighting and procedural surface patterns are incremental improvements, not a fully modeled house.
+
+## Next actions (priority order)
+
+1. Commit the exact supplied Granny GLB and Grandpa FBX + four textures into `Anton-Horror/models/characters/` (or convert Grandpa to GLB while preserving all supplied maps). Keep original creator/license attribution.
+2. Update `grandparent.gd` to instantiate the actual model scenes, map animation names after inspecting imported clips, and remove primitive fallback once both models are confirmed.
+3. Improve interior using a curated set of real furniture/architectural assets and material maps, not more arbitrary boxes. Keep medium Android performance.
+4. Add footsteps and pursuit audio only after movement/AI event hooks are verified.
+5. Rebuild and install on Android; listen to music/ambience, inspect landscape UI, NPC appearance and performance.
