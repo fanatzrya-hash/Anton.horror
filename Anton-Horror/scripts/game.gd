@@ -276,6 +276,53 @@ func build_house():
  decor("Wall clock face",Vector3(5.95,2.35,-5.71),Vector3(.58,.58,.045),Color(.63,.57,.45))
  decor("Clock hand vertical",Vector3(5.95,2.48,-5.67),Vector3(.025,.25,.02),Color(.12,.10,.08))
  decor("Clock hand horizontal",Vector3(6.08,2.35,-5.67),Vector3(.25,.025,.02),Color(.12,.10,.08))
+ # Old framed family photographs along the corridor; dark glass catches the weak light.
+ for frame_spec in [[Vector3(-7.80,2.45,-2.5),false],[Vector3(-7.80,2.45,0.2),false],[Vector3(2.0,2.45,-5.80),true],[Vector3(4.0,2.45,-5.80),true]]:
+  var fp:Vector3=frame_spec[0]
+  var on_north:bool=frame_spec[1]
+  var frame_size:=Vector3(0.10,0.78,0.62) if not on_north else Vector3(0.62,0.78,0.10)
+  var picture_size:=Vector3(0.035,0.62,0.46) if not on_north else Vector3(0.46,0.62,0.035)
+  decor("Dark timber picture frame",fp,frame_size,Color(0.16,0.105,0.07))
+  var picture=decor("Faded family photograph",fp+ (Vector3(0.065,0,0) if not on_north else Vector3(0,0,0.065)),picture_size,Color(0.30,0.30,0.27))
+  picture.get_child(0).material_override=mat(Color(0.29,0.28,0.25),0.98)
+ # Weak amber wall sconces provide pools of light instead of uniformly lit rooms.
+ for light_spec in [[Vector3(-7.72,2.55,-4.7),false],[Vector3(-7.72,2.55,2.5),false],[Vector3(5.8,2.55,-5.78),true]]:
+  var lp:Vector3=light_spec[0]
+  var north_wall:bool=light_spec[1]
+  var base_size:=Vector3(.12,.30,.22) if not north_wall else Vector3(.22,.30,.12)
+  decor("Wall sconce backing",lp,base_size,Color(.18,.12,.08))
+  var bulb:=MeshInstance3D.new()
+  var bulb_mesh:=SphereMesh.new()
+  bulb_mesh.radius=.075
+  bulb_mesh.height=.15
+  bulb.mesh=bulb_mesh
+  bulb.position=lp+(Vector3(.10,0,0) if not north_wall else Vector3(0,0,.10))
+  bulb.material_override=mat(Color(.95,.55,.25),.35)
+  add_child(bulb)
+  var glow:=OmniLight3D.new()
+  glow.position=bulb.position
+  glow.light_color=Color(1.0,.48,.22)
+  glow.light_energy=.34
+  glow.omni_range=3.6
+  glow.shadow_enabled=true
+  add_child(glow)
+ # Worn ceiling fixture in the centre of the downstairs hall.
+ decor("Ceiling lamp mount",Vector3(0,6.56,-.5),Vector3(.58,.12,.58),Color(.16,.12,.09))
+ var ceiling_globe:=MeshInstance3D.new()
+ var globe_mesh:=SphereMesh.new()
+ globe_mesh.radius=.22
+ globe_mesh.height=.32
+ ceiling_globe.mesh=globe_mesh
+ ceiling_globe.position=Vector3(0,6.34,-.5)
+ ceiling_globe.material_override=mat(Color(.75,.56,.35),.45)
+ add_child(ceiling_globe)
+ var ceiling_light:=OmniLight3D.new()
+ ceiling_light.position=Vector3(0,6.25,-.5)
+ ceiling_light.light_color=Color(1.0,.66,.42)
+ ceiling_light.light_energy=.52
+ ceiling_light.omni_range=6.5
+ ceiling_light.shadow_enabled=true
+ add_child(ceiling_light)
  # Faded runner rug and small floorboards in the main hall.
  decor("Hall runner",Vector3(0,.085,2.0),Vector3(2.0,.025,5.4),Color(.22,.075,.065))
  for z in [-.5,.2,.9,1.6,2.3,3.0,3.7,4.4]:
