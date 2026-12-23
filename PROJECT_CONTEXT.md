@@ -120,3 +120,13 @@ These are source leads only. A link or license description is NOT proof that an 
 - Never describe candidate assets as imported assets.
 - Never describe a CI export as a playable/finished game.
 - Do not add scope beyond menu/settings/audio, character models, and house visual quality until the agreed milestone is reached.
+
+
+## Addendum — 2026-12-23: actual implementation pass
+
+- Added `tools/generate_ambience.py`, a standard-library Python generator for an original 32-second layered house-horror ambience. It combines filtered air/noise, low room resonances, dissonant bell-like tones and metallic swells; it is not the previous single low-frequency oscillator.
+- Updated `Anton-Horror/scripts/audio_manager.gd` to load and loop `res://audio/house_ambience.wav` from the start of the app, including the main menu.
+- Updated Android workflow to run the ambience generator before Godot project import, so the WAV is included in the exported APK.
+- This is a designed synthesized soundscape, not a third-party recording. It is not yet device-tested; verify actual playback, perceived loudness and loop seam.
+- Character model candidates were researched: matched Poly Molly Cozy Home pair (Grandma + Grandpa) and lightweight Grab3D Cozy Villager Grandma + Grandpa. Both candidates are described as rigged/animated and commercially usable under their respective free license/CC0. No model binaries have been downloaded or committed yet; do not describe them as integrated.
+- The previous CI workflow was premature because it ran before meaningful content changes. Future APK run should happen after the full menu/audio/model pass, not after isolated configuration edits.
