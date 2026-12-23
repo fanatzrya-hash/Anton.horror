@@ -5,6 +5,7 @@ on:
     paths:
       - 'Anton-Horror/**'
       - '.github/workflows/anton-horror-apk.yml'
+      - 'tools/generate_ambience.py'
 concurrency:
   group: anton-android-${{ github.ref }}
   cancel-in-progress: true
