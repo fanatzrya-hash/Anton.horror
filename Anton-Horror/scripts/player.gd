@@ -29,7 +29,7 @@ func _unhandled_input(e):
  if e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:
   Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 func _input(e):
- if e is InputEventScreenDrag and e.position.x>get_viewport().size.x*0.38 and not hidden:
+ if e is InputEventScreenDrag and e.position.x>get_viewport().size.x*0.38 and e.position.x<get_viewport().size.x*0.78 and not hidden:
   rotate_y(-e.relative.x*0.004)
   pitch=clamp(pitch-e.relative.y*0.004,-1.3,1.3)
   $Head.rotation.x=pitch
