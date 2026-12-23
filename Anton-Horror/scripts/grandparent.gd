@@ -17,6 +17,7 @@ var visual_root: Node3D
 var animation_player: AnimationPlayer
 var model_loaded := false
 var is_granny := false
+var current_animation := ""
 
 # Kept only as a temporary compatibility fallback while the supplied binary assets
 # are transferred into the repository. When the exact model files exist, this path
@@ -67,10 +68,7 @@ func _load_character_model() -> void:
  _fit_model_to_capsule(model, 1.78 if is_granny else 1.88)
  _find_animation_player(model)
  if animation_player:
-  var names := animation_player.get_animation_list()
-  if not names.is_empty():
-   animation_player.play(names[0])
-   animation_player.speed_scale = 1.0
+  _play_best_animation(["idle", "stand", "breath"])
  model_loaded = true
 
 func _fit_model_to_capsule(model: Node3D, target_height: float) -> void:
@@ -146,52 +144,123 @@ func _build_fallback_character() -> void:
  visual_root = Node3D.new()
  visual_root.name = "TemporaryFallbackCharacter"
  add_child(visual_root)
- var torso := MeshInstance3D.new()
- var torso_mesh := CapsuleMesh.new()
- torso_mesh.radius = 0.36
- torso_mesh.height = 1.12
- torso.mesh = torso_mesh
- torso.position.y = 0.72
- var cloth := StandardMaterial3D.new()
- cloth.albedo_color = Color(0.34,0.22,0.20) if is_granny else Color(0.19,0.25,0.31)
- cloth.roughness = 0.96
- torso.material_override = cloth
- visual_root.add_child(torso)
- var head := MeshInstance3D.new()
- var head_mesh := SphereMesh.new()
- head_mesh.radius = 0.25
- head_mesh.height = 0.5
- head.mesh = head_mesh
- head.position.y = 1.48
- var skin := StandardMaterial3D.new()
- skin.albedo_color = Color(0.72,0.57,0.48)
- head.material_override = skin
- visual_root.add_child(head)
- var hair := MeshInstance3D.new()
- var hair_mesh := SphereMesh.new()
- hair_mesh.radius = 0.265
- hair_mesh.height = 0.24
- hair.mesh = hair_mesh
- hair.position = Vector3(0,1.63,0)
- var hair_material := StandardMaterial3D.new()
- hair_material.albedo_color = Color(0.72,0.70,0.64) if is_granny else Color(0.48,0.45,0.40)
- hair.material_override = hair_material
- visual_root.add_child(hair)
- for side in [-1,1]:
-  var eye := MeshInstance3D.new()
-  var eye_mesh := SphereMesh.new()
-  eye_mesh.radius = 0.035
-  eye_mesh.height = 0.07
-  eye.mesh = eye_mesh
-  eye.position = Vector3(side*0.09,1.49,-0.215)
-  var eye_material := StandardMaterial3D.new()
-  eye_material.albedo_color = Color(0.08,0.06,0.05)
-  eye.material_override = eye_material
-  visual_root.add_child(eye)
- fallback_left_arm = _make_fallback_limb(Vector3(-0.43,0.95,0),Color(0.42,0.30,0.25))
- fallback_right_arm = _make_fallback_limb(Vector3(0.43,0.95,0),Color(0.42,0.30,0.25))
- fallback_left_leg = _make_fallback_limb(Vector3(-0.17,0.28,0),Color(0.15,0.14,0.14))
- fallback_right_leg = _make_fallback_limb(Vector3(0.17,0.28,0),Color(0.15,0.14,0.14))
+ var skin := _character_material(Color(0.67,0.49,0.39),0.94)
+ var dark_skin := _character_material(Color(0.43,0.30,0.25),0.98)
+ var cloth := _character_material(Color(0.72,0.68,0.57) if is_granny else Color(0.30,0.31,0.30),0.98)
+ var trim := _character_material(Color(0.23,0.15,0.12),0.98)
+ var trousers := _character_material(Color(0.16,0.15,0.14),0.98)
+ var hair_material := _character_material(Color(0.70,0.68,0.62) if is_granny else Color(0.39,0.34,0.29),0.96)
+ var torso := _make_character_mesh(CapsuleMesh.new(),Vector3(0,0.78,0),cloth)
+ torso.scale = Vector3(1.0,1.0,0.82) if is_granny else Vector3(1.30,1.0,1.08)
+ var head := SphereMesh.new()
+ head.radius = 0.255
+ head.height = 0.51
+ _make_character_mesh(head,Vector3(0,1.52,0),skin)
+ # Facial planes: nose, ears, brows and a dark mouth give the fallback a readable face.
+ var nose := SphereMesh.new()
+ nose.radius = 0.065
+ nose.height = 0.14
+ var nose_node := _make_character_mesh(nose,Vector3(0,1.48,-0.235),dark_skin)
+ nose_node.scale = Vector3(0.75,1.2,0.85)
+ for side in [-1.0,1.0]:
+  var ear := SphereMesh.new()
+  ear.radius = 0.075
+  ear.height = 0.13
+  _make_character_mesh(ear,Vector3(side*0.245,1.52,0),skin)
+  var eye := SphereMesh.new()
+  eye.radius = 0.034
+  eye.height = 0.055
+  _make_character_mesh(eye,Vector3(side*0.095,1.56,-0.205),_character_material(Color(0.055,0.045,0.04),0.4))
+  var brow := SphereMesh.new()
+  brow.radius = 0.065
+  brow.height = 0.045
+  var brow_node := _make_character_mesh(brow,Vector3(side*0.095,1.62,-0.205),trim)
+  brow_node.scale = Vector3(1.5,0.55,0.65)
+ # Grey swept-back bun for Grandma; bald crown and moustache for Grandpa.
+ var hair := SphereMesh.new()
+ hair.radius = 0.27 if is_granny else 0.25
+ hair.height = 0.25 if is_granny else 0.20
+ _make_character_mesh(hair,Vector3(0,1.70,0.015),hair_material)
+ if is_granny:
+  var bun := SphereMesh.new()
+  bun.radius = 0.16
+  bun.height = 0.22
+  var bun_node := _make_character_mesh(bun,Vector3(0,1.69,0.23),hair_material)
+  bun_node.scale = Vector3(1.0,1.0,0.9)
+  # A modest apron panel over the dress.
+  var apron := BoxMesh.new()
+  apron.size = Vector3(0.48,0.66,0.055)
+  _make_character_mesh(apron,Vector3(0,0.82,-0.29),_character_material(Color(0.82,0.78,0.68),0.98))
+  for side in [-1.0,1.0]:
+   var sleeve := SphereMesh.new()
+   sleeve.radius = 0.16
+   sleeve.height = 0.36
+   var sleeve_node := _make_character_mesh(sleeve,Vector3(side*0.34,1.02,0),cloth)
+   sleeve_node.rotation.z = side*0.35
+ else:
+  # Grandpa's heavy belly, suspenders and thick moustache.
+  var belly := SphereMesh.new()
+  belly.radius = 0.40
+  belly.height = 0.66
+  var belly_node := _make_character_mesh(belly,Vector3(0,0.83,-0.06),cloth)
+  belly_node.scale = Vector3(1.10,1.0,0.95)
+  for side in [-1.0,1.0]:
+   var suspender := BoxMesh.new()
+   suspender.size = Vector3(0.085,0.70,0.055)
+   var strap := _make_character_mesh(suspender,Vector3(side*0.22,0.88,-0.30),trim)
+   strap.rotation.z = side*0.16
+   var moustache := SphereMesh.new()
+   moustache.radius = 0.095
+   moustache.height = 0.075
+   var moustache_node := _make_character_mesh(moustache,Vector3(side*0.07,1.43,-0.245),trim)
+   moustache_node.scale = Vector3(1.25,0.7,0.65)
+ # Limbs retain simple pivots for the temporary fallback walk cycle.
+ fallback_left_arm = _make_fallback_limb(Vector3(-0.48,1.02,0),Color(0.46,0.34,0.28))
+ fallback_right_arm = _make_fallback_limb(Vector3(0.48,1.02,0),Color(0.46,0.34,0.28))
+ fallback_left_leg = _make_fallback_limb(Vector3(-0.20,0.28,0),Color(0.16,0.15,0.14))
+ fallback_right_leg = _make_fallback_limb(Vector3(0.20,0.28,0),Color(0.16,0.15,0.14))
+ if is_granny:
+  var skirt := CylinderMesh.new()
+  skirt.top_radius = 0.27
+  skirt.bottom_radius = 0.43
+  skirt.height = 0.58
+  _make_character_mesh(skirt,Vector3(0,0.48,0),cloth)
+ else:
+  var belt := BoxMesh.new()
+  belt.size = Vector3(0.72,0.10,0.48)
+  _make_character_mesh(belt,Vector3(0,0.48,0),trim)
+
+func _character_material(color: Color, roughness: float) -> StandardMaterial3D:
+ var material := StandardMaterial3D.new()
+ material.albedo_color = color
+ material.roughness = roughness
+ return material
+
+func _make_character_mesh(mesh: Mesh, position: Vector3, material: Material) -> MeshInstance3D:
+ var instance := MeshInstance3D.new()
+ instance.mesh = mesh
+ instance.position = position
+ instance.material_override = material
+ visual_root.add_child(instance)
+ return instance
+
+func _play_best_animation(preferred: Array[String]) -> void:
+ if animation_player == null:
+  return
+ var names := animation_player.get_animation_list()
+ var selected := ""
+ for hint in preferred:
+  for animation_name in names:
+   if animation_name.to_lower().contains(hint):
+    selected = animation_name
+    break
+  if not selected.is_empty():
+   break
+ if selected.is_empty() and not names.is_empty():
+  selected = names[0]
+ if selected != current_animation:
+  current_animation = selected
+  animation_player.play(selected)
 
 func _make_fallback_limb(position: Vector3, color: Color) -> Node3D:
  var pivot := Node3D.new()
@@ -234,7 +303,15 @@ func _physics_process(delta: float) -> void:
    if wait <= 0.0:
     _wander()
  if model_loaded and animation_player:
-  animation_player.speed_scale = 1.42 if chasing else (1.0 if moving else 0.78)
+  if chasing:
+   _play_best_animation(["run", "sprint", "walk"])
+   animation_player.speed_scale = 1.30
+  elif moving:
+   _play_best_animation(["walk", "move"])
+   animation_player.speed_scale = 0.92
+  else:
+   _play_best_animation(["idle", "stand", "breath"])
+   animation_player.speed_scale = 1.0
  if not model_loaded:
   _animate_fallback(moving,delta)
  if not is_on_floor():
