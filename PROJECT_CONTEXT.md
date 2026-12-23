@@ -1,6 +1,6 @@
 # ANTON HORROR — PROJECT HANDOFF
 
-Last updated: 2026-12-23 (scope reset + first landscape fix)
+Last updated: 2026-12-23 (scope reset, landscape fix, first functional settings pass)
 
 ## Project target — current agreed scope
 
@@ -48,7 +48,7 @@ Keep development work on the branch above until the changes are inspected and th
 - Android ARM64, package ID `org.openai.antonhorror`.
 - CI toolchain: Java 17, Android platform 34, Build Tools 34.0.0, NDK 23.2.8568313, CMake 3.10.2.4988404.
 - Workflow output: `Anton-Horror/build/Anton.apk`, artifact `ANTON-Android-APK`.
-- Android landscape orientation was just changed on the development branch: `window/handheld/orientation=0` (LANDSCAPE). This is a configuration change only; verify on a physical Android device and verify that the UI scales correctly. It is not yet a tested result.
+- Android landscape orientation changed on the development branch: `window/handheld/orientation=0` (LANDSCAPE). This is a configuration change only; verify on a physical Android device and verify that the UI scales correctly. It is not yet a tested result.
 
 ## Current implementation (legacy prototype; not the target quality)
 
@@ -56,7 +56,7 @@ Keep development work on the branch above until the changes are inspected and th
 - First-person movement, keyboard/touch controls.
 - Grandma/grandpa are currently primitive procedural meshes built from capsules/spheres; they are placeholders and must be replaced.
 - Basic interaction props, anger/chaos counter, simple direct-chase NPC movement.
-- Basic menu/settings dialog. The settings dialog is currently informational, not a functional settings panel.
+- Basic main menu remains; the settings dialog was replaced on the development branch with functional master-volume and camera-sensitivity sliders. Values are saved to `user://settings.cfg`. The panel and save/load behavior still need Godot runtime and device verification. Separate music/SFX buses are not yet implemented.
 - AudioManager currently generates a low-frequency procedural tone via AudioStreamGenerator. This is not a proper horror soundtrack and the user reported no audible music on device; treat audio as broken until tested on device and replaced with real audio assets.
 - Fixed-position UI elements are authored for 1280x720 and require responsive layout work after landscape mode is enabled.
 - NPC pursuit is direct steering, not navigation/pathfinding.
@@ -96,7 +96,9 @@ These are source leads only. A link or license description is NOT proof that an 
 
 - Branch `work/atmosphere-and-characters` created from main commit `b0f9e5e64f9e6b008f3427a0762dfd622bb750e1`.
 - `Anton-Horror/project.godot`: Android handheld orientation changed from portrait (1) to landscape (0).
-- This change has not yet been built or device-tested.
+- `Anton-Horror/scripts/game.gd`: added settings persistence, master-volume slider, camera-sensitivity slider.
+- `Anton-Horror/scripts/player.gd`: mouse and touch camera input now use configurable sensitivity.
+- These changes have not yet been built or device-tested.
 - The current scope and actual prototype limitations have been documented here.
 
 ## Required work sequence
