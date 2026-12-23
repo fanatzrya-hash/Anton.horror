@@ -16,6 +16,7 @@ var water_mesh:MeshInstance3D
 var caught=false
 var settings_config=ConfigFile.new()
 var master_volume=0.8
+var music_volume=0.72
 var camera_sensitivity=1.0
 
 func _ready():
@@ -175,6 +176,23 @@ func build_house():
  make_prop("Телевизор",Vector3(-5.5,1.35,-5.35),Vector3(1.6,1.0,.18),"tv")
  make_prop("Ящик",Vector3(5.4,.75,-4.5),Vector3(.9,1.2,.65),"drawer")
  # Kitchen island and cabinets
+ # Architectural trim, ceiling joists and worn runner make the rooms read as a lived-in old house.
+ for z in [-5.55,5.55]:
+  decor("Timber baseboard",Vector3(0,.18,z),Vector3(15.5,.22,.12),Color(.16,.105,.07))
+ for x in [-7.55,7.55]:
+  decor("Timber baseboard",Vector3(x,.18,0),Vector3(.12,.22,11.5),Color(.16,.105,.07))
+ for x in [-6.0,-2.0,2.0,6.0]:
+  decor("Ceiling joist",Vector3(x,6.62,0),Vector3(.16,.28,11.5),Color(.17,.115,.08))
+  decor("Upper ceiling joist",Vector3(x,3.66,0),Vector3(.12,.18,11.5),Color(.19,.13,.09))
+ # Door frames and dark thresholds define the openings in the interior partitions.
+ for p in [Vector3(-3,1.5,-1.05),Vector3(-3,1.5,2.85),Vector3(3,1.5,-3.15),Vector3(3,1.5,5.05)]:
+  decor("Door jamb",p+Vector3(-.12,0,0),Vector3(.16,3.0,.18),Color(.18,.115,.075))
+  decor("Door jamb",p+Vector3(.12,0,0),Vector3(.16,3.0,.18),Color(.18,.115,.075))
+  decor("Door lintel",p+Vector3(0,1.42,0),Vector3(.42,.16,.2),Color(.18,.115,.075))
+ # Faded runner rug and small floorboards in the main hall.
+ decor("Hall runner",Vector3(0,.085,2.0),Vector3(2.0,.025,5.4),Color(.22,.075,.065))
+ for z in [-.5,.2,.9,1.6,2.3,3.0,3.7,4.4]:
+  decor("Rug border",Vector3(0,.103,z),Vector3(2.0,.018,.035),Color(.48,.29,.16))
  box("Kitchen counter",Vector3(5.2,1.0,-1.0),Vector3(3.0,.18,1.1),Color(.48,.43,.36))
  box("Kitchen base",Vector3(5.2,.48,-1.0),Vector3(2.8,.85,.9),Color(.31,.22,.15))
  for x in [4.1,5.2,6.3]:
@@ -187,12 +205,23 @@ func build_house():
    box("Chair seat",Vector3(x,.52,z),Vector3(.65,.12,.65),Color(.28,.18,.12))
    box("Chair back",Vector3(x,.95,z+.27),Vector3(.65,.85,.10),Color(.28,.18,.12))
  # Upstairs bedroom
+ # Upstairs room dressing: timber trim, bedside lamp and a worn chest.
+ decor("Upper baseboard north",Vector3(0,3.98,-5.78),Vector3(15.5,.18,.12),Color(.17,.11,.075))
+ decor("Upper baseboard east",Vector3(7.78,3.98,0),Vector3(.12,.18,11.5),Color(.17,.11,.075))
  box("Bed frame",Vector3(-5.3,4.25,-3.6),Vector3(2.5,.35,2.8),Color(.28,.18,.13))
  box("Mattress",Vector3(-5.3,4.5,-3.6),Vector3(2.4,.28,2.7),Color(.62,.56,.47))
  for x in [-6.0,-4.7]:
   box("Pillow",Vector3(x,4.68,-4.45),Vector3(.85,.18,.55),Color(.78,.73,.65),false)
  make_prop("Верхний шкаф",Vector3(5.7,5,-3.8),Vector3(1,2.2,.8),"hide")
  box("Bedside table",Vector3(-3.3,4.5,-4.3),Vector3(.8,.9,.8),Color(.32,.21,.14))
+ decor("Bedside lamp base",Vector3(-3.3,5.0,-4.3),Vector3(.22,.12,.22),Color(.24,.16,.10))
+ decor("Bedside lamp shade",Vector3(-3.3,5.22,-4.3),Vector3(.42,.38,.42),Color(.54,.39,.22))
+ var bedside_light=OmniLight3D.new()
+ bedside_light.position=Vector3(-3.3,5.2,-4.3)
+ bedside_light.light_color=Color(1.0,.62,.36)
+ bedside_light.light_energy=.42
+ bedside_light.omni_range=3.0
+ add_child(bedside_light)
  # Window glass, frames and curtains.
  for p in [Vector3(-2.0,2.0,-5.82),Vector3(7.82,2.1,0.0),Vector3(-2.0,5.0,-5.82),Vector3(7.82,5.0,0.0)]:
   var glass=decor("Window glass",p,Vector3(1.8,1.4,.06),Color(.10,.17,.22))
@@ -383,11 +412,13 @@ func show_menu():
 func _load_user_settings():
  settings_config.load("user://settings.cfg")
  master_volume=float(settings_config.get_value("audio","master_volume",0.8))
+ music_volume=float(settings_config.get_value("audio","music_volume",0.72))
  camera_sensitivity=float(settings_config.get_value("controls","camera_sensitivity",1.0))
  _apply_master_volume()
 
 func _save_user_settings():
  settings_config.set_value("audio","master_volume",master_volume)
+ settings_config.set_value("audio","music_volume",music_volume)
  settings_config.set_value("controls","camera_sensitivity",camera_sensitivity)
  settings_config.save("user://settings.cfg")
 
@@ -395,6 +426,9 @@ func _apply_master_volume():
  var bus=AudioServer.get_bus_index("Master")
  if bus>=0:
   AudioServer.set_bus_volume_db(bus,linear_to_db(max(master_volume,0.001)))
+ if has_node("/root/AudioManager"):
+  AudioManager.set_master_volume(master_volume)
+  AudioManager.set_music_volume(music_volume)
 
 func show_settings():
  var d=AcceptDialog.new()
@@ -428,6 +462,26 @@ func show_settings():
  audio_slider.value_changed.connect(func(value):
   master_volume=value
   _apply_master_volume()
+  _save_user_settings()
+ )
+
+ var music_row=HBoxContainer.new()
+ content.add_child(music_row)
+ var music_label=Label.new()
+ music_label.text="Громкость музыки"
+ music_label.custom_minimum_size.x=170
+ music_row.add_child(music_label)
+ var music_slider=HSlider.new()
+ music_slider.min_value=0.0
+ music_slider.max_value=1.0
+ music_slider.step=0.05
+ music_slider.value=music_volume
+ music_slider.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+ music_row.add_child(music_slider)
+ music_slider.value_changed.connect(func(value):
+  music_volume=value
+  if has_node("/root/AudioManager"):
+   AudioManager.set_music_volume(music_volume)
   _save_user_settings()
  )
 
@@ -515,6 +569,8 @@ func interact_action():
   "drawer":
    o.position.y-=.25
    say("Ящик выдвинут. Внутри старые фотографии.")
+ if has_node("/root/AudioManager"):
+  AudioManager.play_sfx("knock" if k=="vase" else "creak")
  for n in npcs:
   n.anger=anger
 
@@ -556,6 +612,8 @@ func _process(d):
    caught=true
    Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
    say("ТЕБЯ ПОЙМАЛИ. Бабушка и дедушка всё увидели.",8)
+   if has_node("/root/AudioManager"):
+    AudioManager.play_sfx("creak")
    var overlay=ColorRect.new()
    overlay.color=Color(0.02,0.01,0.01,.88)
    overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
