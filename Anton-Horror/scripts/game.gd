@@ -314,6 +314,16 @@ func interact_action():
  for n in npcs:
   n.anger=anger
 
+func _unhandled_input(event):
+ if not started or caught:
+  return
+ if event is InputEventKey and event.pressed and not event.echo:
+  if event.keycode==KEY_E:
+   interact_action()
+  elif event.keycode==KEY_H:
+   player.hide_in_closet()
+   say("Антон затаился. Не шуми...")
+
 func _process(d):
  if not started: return
  msg_time-=d
