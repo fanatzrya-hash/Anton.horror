@@ -130,3 +130,6 @@ These are source leads only. A link or license description is NOT proof that an 
 - This is a designed synthesized soundscape, not a third-party recording. It is not yet device-tested; verify actual playback, perceived loudness and loop seam.
 - Character model candidates were researched: matched Poly Molly Cozy Home pair (Grandma + Grandpa) and lightweight Grab3D Cozy Villager Grandma + Grandpa. Both candidates are described as rigged/animated and commercially usable under their respective free license/CC0. No model binaries have been downloaded or committed yet; do not describe them as integrated.
 - The previous CI workflow was premature because it ran before meaningful content changes. Future APK run should happen after the full menu/audio/model pass, not after isolated configuration edits.
+
+- Main menu rebuilt as a responsive centered layout with title, tagline, Play, Settings and Exit; HUD is hidden behind the menu and shown only after starting the game.
+- Added CanvasItem stretch with keep-aspect behavior for landscape UI scaling.
