@@ -1,6 +1,6 @@
 extends CharacterBody3D
 var anger=0.0
-var target:Node3D
+var target
 var home=Vector3.ZERO
 var wander=Vector3.ZERO
 var wait=2.0
