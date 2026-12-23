@@ -5,6 +5,11 @@ on:
     paths:
       - 'Anton-Horror/**'
       - '.github/workflows/anton-horror-apk.yml'
+
+# Only the newest commit needs an APK build; older queued runs waste Android SDK downloads.
+concurrency:
+  group: anton-android-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
