@@ -1,80 +1,120 @@
 # ANTON HORROR — PROJECT HANDOFF
 
-Last updated: 2026-12-23 (maintenance pass 4)
+Last updated: 2026-12-23 (scope reset + first landscape fix)
 
-## Purpose
-A first-person 3D horror/sandbox game for Android, made with Godot 4.3. Working title: **АНТОН: БАБУШКА И ДЕД**. The player controls Anton in a two-storey family house. Household interactions increase chaos/anger; grandparents react and can chase the player. Hiding is part of the loop.
+## Project target — current agreed scope
 
-## Canonical repository
-- GitHub: https://github.com/fanatzrya-hash/Anton.horror
+Working title: **АНТОН: БАБУШКА И ДЕД**. Godot 4.3, first-person 3D horror game for Android.
+
+The owner has explicitly narrowed the immediate goal. Do NOT expand scope with puzzles, inventory, extra monsters, new systems, or unrelated mechanics.
+
+The next acceptable milestone is a small but coherent horror game with only these priorities:
+
+1. **Atmospheric main menu and audio**
+   - Proper title screen with Play, Settings, Exit.
+   - Settings that actually work: master/music/SFX volume, camera sensitivity, and a small set of graphics options that are supported by the project.
+   - A real, licensed horror ambience/music loop (not generated sine-wave hum).
+   - Audible in-game ambience and a small set of useful effects (house creaks, footsteps, interaction cues, pursuit tension).
+2. **Grandmother and grandfather character models**
+   - Replace the current primitive capsule/sphere figures with real, appropriately licensed humanoid assets.
+   - Distinct silhouettes, faces, clothing and hair; no placeholder geometric characters.
+   - Import the models into Godot and verify skeleton/materials/scale/orientation.
+   - Use existing animation clips where available; do not claim animation support until the imported model actually contains usable clips and they play in-engine.
+3. **House/environment**
+   - Rework the existing box-built house into a coherent old-house interior with a deliberate floor plan, believable proportions, consistent materials, furniture and lighting.
+   - Use licensed ready-made assets where practical. The desired mood can be inspired by classic first-person hide-and-seek horror games, but do not copy Granny's proprietary game files, models, textures, maps, sounds or other extracted assets.
+
+No feature expansion beyond these priorities until this milestone is achieved and tested.
+
+## Canonical repository and working branch
+
+- Repository: https://github.com/fanatzrya-hash/Anton.horror
 - Default branch: `main`
-- Godot project directory: `Anton-Horror/`
+- Current development branch: `work/atmosphere-and-characters`
+- Project root: `Anton-Horror/`
 - Main scene: `Anton-Horror/scenes/main.tscn`
-- Main gameplay script: `Anton-Horror/scripts/game.gd`
-- Player controller: `Anton-Horror/scripts/player.gd`
-- Grandparent NPC: `Anton-Horror/scripts/grandparent.gd`
-- Procedural audio: `Anton-Horror/scripts/audio_manager.gd`
-- Android export preset: `Anton-Horror/export_presets.cfg`
+- Gameplay: `Anton-Horror/scripts/game.gd`
+- Player: `Anton-Horror/scripts/player.gd`
+- NPC: `Anton-Horror/scripts/grandparent.gd`
+- Audio autoload: `Anton-Horror/scripts/audio_manager.gd`
+- Android preset: `Anton-Horror/export_presets.cfg`
 - CI workflow: `.github/workflows/anton-horror-apk.yml`
 
-The previous repository was `fanatzrya-hash/abysside`. Only the Anton-Horror folder and its workflow were removed there; unrelated content in that repository was intentionally left alone. Do not move the game back there.
+Keep development work on the branch above until the changes are inspected and the APK build is verified. Do not silently push unfinished experiments directly to main.
 
-## Engine and build configuration
-- Godot 4.3 stable, GDScript, 3D, GL Compatibility renderer.
-- Android target: ARM64 only; package ID: `org.openai.antonhorror`.
-- Android CI uses Java 17, Android platform 34, Build Tools 34.0.0, NDK 23.2.8568313, CMake 3.10.2.4988404, and Godot 4.3 export templates.
-- Workflow exports a debug APK to `Anton-Horror/build/Anton.apk` and uploads it as artifact `ANTON-Android-APK`.
-- Run CI from GitHub Actions → **Build ANTON Android APK** → Run workflow, or push a change under `Anton-Horror/**`.
+## Engine / Android
 
-## Current gameplay implemented
-- Procedurally generated two-storey house with living room, kitchen, dining area, stairs, upstairs bedroom, windows, lamps, furniture and decorations.
-- First-person camera and movement; keyboard and touch movement controls.
-- Grandma and grandpa NPCs with idle wandering, anger response and direct pursuit.
-- Interactable vase, cabinet, hiding place, faucet, TV and drawer.
-- Anger/chaos HUD, prompts, spreading-water visual, caught/game-over overlay.
-- Procedural ambient audio using AudioStreamGenerator.
-- Main menu and basic settings dialog.
-- Keyboard E interaction and H hide controls are present. H and the mobile hide button now require proximity to a hiding prop; exiting a hiding place is allowed from inside.
+- Godot 4.3 stable, GDScript, 3D, GL Compatibility.
+- Android ARM64, package ID `org.openai.antonhorror`.
+- CI toolchain: Java 17, Android platform 34, Build Tools 34.0.0, NDK 23.2.8568313, CMake 3.10.2.4988404.
+- Workflow output: `Anton-Horror/build/Anton.apk`, artifact `ANTON-Android-APK`.
+- Android landscape orientation was just changed on the development branch: `window/handheld/orientation=0` (LANDSCAPE). This is a configuration change only; verify on a physical Android device and verify that the UI scales correctly. It is not yet a tested result.
 
-## Current known limitations / quality status
-This is still a playable prototype, not a finished production game. The house, NPCs and props are mostly primitive/procedural meshes. There are **no imported third-party character models, environment packs, or PBR texture packs yet**. Do not claim otherwise. Visual quality needs a deliberate art pass: coherent materials/textures, stronger lighting/post-processing, better character silhouettes/animations, audio cues, UI scaling and mobile performance testing.
+## Current implementation (legacy prototype; not the target quality)
 
-NPC pursuit currently uses direct movement toward the player, not a full NavigationAgent/pathfinding system. Test whether they get blocked by walls/furniture. Touch controls use fixed screen positions and need testing across aspect ratios/resolutions. The game has not yet been verified on a physical Android device. The upper floor was previously blocked by a continuous collision floor; it has now been split around the staircase. This layout change still needs an in-game navigation test.
+- Procedurally generated two-storey house assembled primarily from BoxMesh and primitive shapes.
+- First-person movement, keyboard/touch controls.
+- Grandma/grandpa are currently primitive procedural meshes built from capsules/spheres; they are placeholders and must be replaced.
+- Basic interaction props, anger/chaos counter, simple direct-chase NPC movement.
+- Basic menu/settings dialog. The settings dialog is currently informational, not a functional settings panel.
+- AudioManager currently generates a low-frequency procedural tone via AudioStreamGenerator. This is not a proper horror soundtrack and the user reported no audible music on device; treat audio as broken until tested on device and replaced with real audio assets.
+- Fixed-position UI elements are authored for 1280x720 and require responsive layout work after landscape mode is enabled.
+- NPC pursuit is direct steering, not navigation/pathfinding.
+- No imported third-party 3D character/environment models or PBR environment textures have yet been integrated.
+- No real-device QA has been completed.
 
-## CI history and active issue
-Latest inspected workflow run before the current maintenance commit:
-- Run ID: `51393409287`
-- URL: https://github.com/fanatzrya-hash/Anton.horror/actions/runs/51393409287
-- Android toolchain setup: passed.
-- Godot template installation: passed.
-- Project import: passed.
-- Headless main-scene smoke test: passed.
-- APK export on run 51394057261: failed because `gradle_build/min_sdk` and `gradle_build/target_sdk` were set while `gradle_build/use_gradle_build=false`. Godot reported that these SDK overrides are only valid when Gradle Build is enabled.
-- The debug-keystore fields are now all empty together, avoiding the earlier mixed-configuration error.
+## Asset research — candidates, not yet imported
 
-Maintenance fixes in this pass: removed unsupported SDK override fields; added the Java/Android SDK paths to a correctly structured `EditorSettings` resource in CI; added explicit checks for the debug/release Android export templates. The export still failed with a blank Godot configuration error. Investigation found a Godot Android export validation issue associated with ETC2/ASTC texture import being disabled; `rendering/textures/vram_compression/import_etc2_astc=true` has now been enabled in `project.godot`. **This diagnosis and fix must be validated by a new Actions run; do not state that APK export works until the workflow succeeds and the artifact is visible.**
+These are source leads only. A link or license description is NOT proof that an asset has been downloaded, imported, or tested.
 
-## Safe asset sourcing
-Potential sources for future assets:
-- https://polyhaven.com/ — CC0 textures/HDRIs.
-- https://kenney.nl/assets — inspect the specific pack's license.
-- https://godotengine.org/asset-library/ — inspect each asset's license and compatibility.
+### Characters
+- Grandpa candidate: Poly Pizza model "Grandpa" by scaranto — FBX/GLTF, listed Public Domain (CC0): https://poly.pizza/m/mED3MPaQ6i
+- Elderly woman candidate: Sketchfab "Old Village Granny" by Imagine — low-poly, rigged, CC Attribution: https://sketchfab.com/3d-models/old-village-granny-0f2d99b04b1c4918a41c3834a0285891
+- The two candidates may not match stylistically. Inspect previews, download availability, license terms, model size, rig and animation clips before committing to either. Prefer a matched pair or cohesive style over using two visually unrelated models.
+- Do not use proprietary Granny game assets or rips.
 
-Before importing any asset, verify license, keep the license/attribution file in the repo, note the asset's origin in a credits file, and confirm Godot 4.3 compatibility. Do not download random models from unverified sources or assume all assets are free for redistribution.
+### Audio
+- Candidate: "lostwave Horror Pack vol.1" by pul1otbabuli, described as CC0, containing ambience, music loops and SFX: https://pul1otbabuli.itch.io/lostwave-horror-pack-vol1
+- The full archive is listed at approximately 798 MB. Do NOT import the entire archive into the Android game. Preview and select only a small number of suitable loop/effect files, convert/compress for mobile where appropriate, and preserve the source license/readme.
+- User-facing goal is clearly audible ominous ambience/music, not a barely audible generated tone. Implement audio bus controls and test playback on Android.
 
-## Working rules for the next assistant/session
-1. Read this file first, then inspect the latest commit and current workflow status; this note can become stale.
-2. Work only in `fanatzrya-hash/Anton.horror` unless the owner explicitly changes the target.
-3. Before editing a file, fetch its latest contents and SHA. Use the current SHA for GitHub updates.
-4. After every build-related change, inspect the GitHub Actions run and logs. Fix the actual first failing step; do not guess.
-5. Do not report a successful APK until a successful workflow run and uploaded artifact are confirmed.
-6. Do not describe procedural placeholder meshes as imported/ready-made assets. Prioritize a stable build, then improve art and gameplay in small testable commits.
-7. Preserve the game's first-person horror/sandbox concept and the two-grandparent premise.
+### General asset policy
+- Prefer GLB/GLTF for Godot where the asset's import is clean; FBX is acceptable if needed.
+- Verify license per exact asset, retain attribution/license files, and record original source URL.
+- Optimize textures and audio for Android; avoid blindly importing large source archives.
+- Do not commit assets until download integrity, file format, license, import, and runtime playback/rendering have been checked.
 
-## Immediate next steps
-1. Verify the debug-keystore configuration fix by running the Android workflow.
-2. If export passes, download/inspect the APK artifact and record its size/build run here.
-3. Test keyboard interaction/hide and touch controls; fix input/layout issues.
-4. Add proper NPC navigation and collision-aware pursuit.
-5. Plan a licensed art pass (materials, textures, models, animations) and include asset licenses/credits.
-6. Test on a real Android device and profile performance before calling the game release-ready.
+## CI/build status and honesty rules
+
+- A previous GitHub Actions run (ID `51395634045`) successfully exported and uploaded a Debug APK artifact. That proves export succeeded for that revision; it does not prove gameplay quality or physical-device compatibility.
+- The APK the user tested exposed serious quality defects: vertical orientation, no audible music, and very primitive NPC/house visuals.
+- New development work must trigger a new CI run and inspect the first failing step/log. Do not claim APK is ready unless a successful run and uploaded artifact are verified.
+- A headless import/smoke test is not a substitute for in-game testing.
+- Do not call the project "finished" until the owner can install and play the tested build on Android.
+
+## Current change log
+
+- Branch `work/atmosphere-and-characters` created from main commit `b0f9e5e64f9e6b008f3427a0762dfd622bb750e1`.
+- `Anton-Horror/project.godot`: Android handheld orientation changed from portrait (1) to landscape (0).
+- This change has not yet been built or device-tested.
+- The current scope and actual prototype limitations have been documented here.
+
+## Required work sequence
+
+1. Keep this handoff file current after meaningful changes.
+2. Finish landscape UI/layout, including menu and touch controls.
+3. Replace the non-functional/inadequate audio generator with licensed audio files; add real volume controls and verify playback.
+4. Import and integrate the grandmother/grandfather models; inspect actual model assets and animations before adapting NPC scripts.
+5. Improve the house visual pass with a consistent licensed asset set and coherent layout.
+6. Run Godot import and Android CI; inspect logs and artifact.
+7. Test on a real Android device. Record exactly what was tested and what remains broken.
+
+## Working rules
+
+- Read this file before continuing work.
+- Work in `fanatzrya-hash/Anton.horror`, on `work/atmosphere-and-characters` until ready to merge.
+- Fetch latest file contents and SHA before every GitHub file update.
+- Make small, coherent commits. Avoid concurrent writes to the same file.
+- Never describe candidate assets as imported assets.
+- Never describe a CI export as a playable/finished game.
+- Do not add scope beyond menu/settings/audio, character models, and house visual quality until the agreed milestone is reached.
