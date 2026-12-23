@@ -244,6 +244,24 @@ func build_house():
   for edge_z in [edge_a,edge_b]:
    decor("Upper door jamb",Vector3(wall_x,5.25,edge_z),Vector3(.22,2.7,.16),Color(.17,.11,.075))
   decor("Upper door lintel",Vector3(wall_x,6.52,center_z),Vector3(.22,.16,abs(edge_b-edge_a)+.16),Color(.17,.11,.075))
+ # Half-open, worn interior doors and brass handles make the partitions feel inhabited.
+ var lower_door=decor("Half open living room door",Vector3(-2.94,1.48,-.82),Vector3(.12,2.78,1.02),Color(.20,.13,.085))
+ lower_door.rotation.y=deg_to_rad(-24.0)
+ decor("Living door inset",Vector3(-2.84,1.48,-.82),Vector3(.035,2.42,.72),Color(.27,.18,.12))
+ var lower_handle=decor("Living door handle",Vector3(-2.72,1.42,-.43),Vector3(.06,.12,.12),Color(.55,.38,.16))
+ var upper_door=decor("Half open upstairs door",Vector3(3.0,5.18,2.48),Vector3(.12,2.48,1.0),Color(.19,.12,.08))
+ upper_door.rotation.y=deg_to_rad(18.0)
+ decor("Upper door inset",Vector3(3.07,5.18,2.48),Vector3(.035,2.12,.70),Color(.25,.16,.11))
+ decor("Upper door handle",Vector3(3.17,5.12,2.88),Vector3(.06,.12,.12),Color(.55,.38,.16))
+ # A few small objects break up the empty counters and make the rooms readable.
+ decor("Kitchen chopping board",Vector3(4.55,1.13,-.78),Vector3(.62,.055,.38),Color(.42,.28,.16))
+ decor("Ceramic bowl",Vector3(5.85,1.18,-.82),Vector3(.34,.14,.34),Color(.48,.43,.36))
+ decor("Dining plate",Vector3(.45,1.0,-3.75),Vector3(.38,.035,.38),Color(.63,.59,.51))
+ decor("Dining cup",Vector3(1.48,1.10,-3.72),Vector3(.16,.20,.16),Color(.55,.49,.39))
+ decor("Wall clock rim",Vector3(5.95,2.35,-5.78),Vector3(.72,.72,.10),Color(.22,.15,.10))
+ decor("Wall clock face",Vector3(5.95,2.35,-5.71),Vector3(.58,.58,.045),Color(.63,.57,.45))
+ decor("Clock hand vertical",Vector3(5.95,2.48,-5.67),Vector3(.025,.25,.02),Color(.12,.10,.08))
+ decor("Clock hand horizontal",Vector3(6.08,2.35,-5.67),Vector3(.25,.025,.02),Color(.12,.10,.08))
  # Faded runner rug and small floorboards in the main hall.
  decor("Hall runner",Vector3(0,.085,2.0),Vector3(2.0,.025,5.4),Color(.22,.075,.065))
  for z in [-.5,.2,.9,1.6,2.3,3.0,3.7,4.4]:
@@ -277,15 +295,35 @@ func build_house():
  bedside_light.light_energy=.42
  bedside_light.omni_range=3.0
  add_child(bedside_light)
- # Window glass, frames and curtains.
- for p in [Vector3(-2.0,2.0,-5.82),Vector3(7.82,2.1,0.0),Vector3(-2.0,5.0,-5.82),Vector3(7.82,5.0,0.0)]:
-  var glass=decor("Window glass",p,Vector3(1.8,1.4,.06),Color(.10,.17,.22))
-  var gm=mat(Color(.20,.31,.38,.42),.2,.1)
+ # Four recessed windows: two on the north wall and two on the east wall.
+ # Each has a real cross-frame, deep sill and heavy curtains.
+ for spec in [[Vector3(-2.0,2.05,-5.82),false],[Vector3(-2.0,5.05,-5.82),false],[Vector3(7.82,2.05,0.0),true],[Vector3(7.82,5.05,0.0),true]]:
+  var wp:Vector3=spec[0]
+  var side_window:bool=spec[1]
+  var glass_size:=Vector3(.06,1.42,1.82) if side_window else Vector3(1.82,1.42,.06)
+  var frame_long:=Vector3(.12,1.58,1.98) if side_window else Vector3(1.98,1.58,.12)
+  var gm=mat(Color(.10,.16,.19),.24,.08)
   gm.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+  var glass=decor("Old window glass",wp,glass_size,Color(.10,.17,.22))
   glass.get_child(0).material_override=gm
-  for off in [-.95,.95]:
-   decor("Window frame",p+Vector3(off,0,.06),Vector3(.08,1.55,.12),Color(.20,.13,.09))
-  decor("Window sill",p+Vector3(0,-.75,.08),Vector3(2.0,.10,.2),Color(.20,.13,.09))
+  if side_window:
+   for off in [-.94,.94]:
+    decor("Window vertical frame",wp+Vector3(0,0,off),Vector3(.12,1.58,.10),Color(.17,.11,.075))
+   decor("Window centre mullion",wp,Vector3(.14,1.48,.075),Color(.17,.11,.075))
+   decor("Window crossbar",wp,Vector3(.14,.08,1.88),Color(.17,.11,.075))
+   decor("Window sill",wp+Vector3(-.06,-.78,0),Vector3(.24,.12,2.08),Color(.20,.13,.09))
+   for side in [-1,1]:
+    decor("Heavy curtain",wp+Vector3(-.10,0,side*1.12),Vector3(.20,1.65,.38),Color(.20,.12,.12))
+  else:
+   for off in [-.94,.94]:
+    decor("Window vertical frame",wp+Vector3(off,0,0),Vector3(.10,1.58,.12),Color(.17,.11,.075))
+   decor("Window centre mullion",wp,Vector3(.075,1.48,.14),Color(.17,.11,.075))
+   decor("Window crossbar",wp,Vector3(1.88,.08,.14),Color(.17,.11,.075))
+   decor("Window sill",wp+Vector3(0,-.78,.06),Vector3(2.08,.12,.24),Color(.20,.13,.09))
+   for side in [-1,1]:
+    decor("Heavy curtain",wp+Vector3(side*1.12,0,.10),Vector3(.38,1.65,.20),Color(.20,.12,.12))
+  var curtain_rod=decor("Curtain rod",wp+Vector3(0,.88,.12),Vector3(2.35,.055,.055) if not side_window else Vector3(.055,.055,2.35),Color(.30,.20,.12))
+  
  # Wainscoting and narrow wall rails add depth to the long hall and living room.
  for z in [-5.72,5.72]:
   decor("Lower wall panel rail",Vector3(0,1.02,z),Vector3(15.5,.10,.10),Color(.22,.145,.09))
