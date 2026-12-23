@@ -224,3 +224,16 @@ The pair is not stylistically identical in technical detail (Granny is extremely
 - Inspected APK archive: Godot imported sample assets exist for all four generated audio files: `horror_music.wav`, `house_ambience.wav`, `wood_knock.wav`, `door_creak.wav`. Therefore the generated audio assets are present inside the exported APK; actual audible playback still requires device testing.
 - APK SHA-256: `0eb15cca85740a2760a6558605fef7409f16057db24ba32a26bb09d4707f2001`.
 - This APK still contains the primitive NPC implementation because the user-supplied Granny GLB and Grandpa FBX/texture binaries are not yet in the GitHub project. Do not present this as the model-integrated build.
+
+
+## Work pass — 2026-12-23 evening
+
+- Latest code revision: `a77a8cd461549699a17c087b7b3ac54d7f0c82c6`.
+- Android workflow run `51411425178` completed successfully. Godot project import, script smoke test, Android debug export and artifact upload all passed.
+- Artifact: `ANTON-Android-APK`, artifact ID `17697185343`, archive size 29,363,262 bytes. APK inside: 29,606,557 bytes. APK SHA-256: `6a65c5dd6fa175200d9d197c83e7cad5aed3e2995f7a686cbb2a2ad8ff6a47db`.
+- Verified that APK contains imported sample data for `horror_music.wav`, `house_ambience.wav`, `wood_knock.wav`, and `door_creak.wav`.
+- Audio generator updated to a more layered original score: bowed-like low drones, detuned upper strings, sparse inharmonic music-box notes, quiet low pulse and distant low impacts. House ambience and interaction SFX remain separate loops/files.
+- House shader now has multi-scale surface variation and improved wood grain/plaster detail. Interior door frames were realigned to the partition openings; kitchen dressing and wall-panel trim were added.
+- `grandparent.gd` now has loaders for the exact Granny GLB and Grandpa FBX paths, imported animation playback, and Grandpa PBR map application. Temporary primitive fallback remains only because the binary model files have not yet been committed.
+- Exact user-supplied files are mounted in the conversation runtime: `Granny.glb`, `Village_Character_Grandpa.fbx`, and Grandpa 4K colour/normal/roughness/metallic maps. The current GitHub connector can write UTF-8 files and create Git blobs from supplied text/base64, but does not expose a binary-file upload action from the mounted container. Do not claim model integration is finished or remove the fallback. The binary transfer is the remaining blocker.
+- The model loader and house changes passed Godot 4.3 import and smoke test, but no physical Android device playback/visual test has been done.
