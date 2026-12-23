@@ -56,6 +56,8 @@ jobs:
           test -s ~/.local/share/godot/export_templates/4.3.stable/android_debug.apk
           test -s ~/.local/share/godot/export_templates/4.3.stable/android_release.apk
           ls -lh ~/.local/share/godot/export_templates/4.3.stable/
+      - name: Generate original horror ambience
+        run: python3 tools/generate_ambience.py
       - name: Import project
         working-directory: Anton-Horror
         run: ../godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --quit --verbose
