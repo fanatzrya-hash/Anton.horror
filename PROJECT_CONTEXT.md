@@ -258,3 +258,20 @@ The pair is not stylistically identical in technical detail (Granny is extremely
   - Granny face/body texture PNGs.
 - Both source archives were opened and their contents verified. Grandpa textures can be reduced to 2K WebP for Android packaging while retaining the original maps as source.
 - These files are available in the conversation runtime but are not yet tracked in Git. The currently available GitHub connector can create text/base64 blobs, but cannot directly stream a mounted binary file into Git. Do not mark the two character models as integrated until their binary files have been committed and the resulting APK inspected.
+
+
+## Latest development pass — 2026-12-23
+
+- Added `ROADMAP.md` as a concise project status/handoff file with implemented vs unverified work, exact character source inventory, acceptance checks, build instructions and prioritized next actions.
+- `Anton-Horror/scripts/grandparent.gd`:
+  - Improved the temporary fallback silhouettes so they read more clearly as two different elderly characters: Grandpa has a heavier belly, suspenders and moustache; Grandma has a dress, apron and grey bun.
+  - Added nose, ears, eyes and brows to the temporary fallback faces.
+  - Added animation-name selection for idle / walk / run based on clips actually present in the imported scene, instead of always playing the first clip.
+  - Important: this fallback is not the final model integration. Exact Granny GLB and Grandpa FBX binaries still need to be committed to their expected paths.
+- `Anton-Horror/scripts/game.gd`:
+  - Added old family-photo frames and subdued warm wall sconces.
+  - Added a ceiling fixture with low-output warm lighting to break up the flat ambient illumination.
+  - Existing architecture dressing includes framed windows, curtains, half-open doors, staircase handrails/balusters and timber trim.
+- The current house remains a procedural environment, not a fully modeled imported house. Further work should prioritize licensed furniture/architecture assets and a coherent visual pass rather than indiscriminate primitive additions.
+- The supplied Granny and Grandpa archives were re-opened and their contents verified. Grandpa source maps are 4K; 2K WebP derivatives were generated for Android use. These generated derivatives and source binaries have not yet been committed into the repository.
+- No new Android build result is being claimed for these latest commits. The workflow must complete successfully and the resulting APK must be inspected before reporting a new build as available.
