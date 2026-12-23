@@ -215,3 +215,12 @@ The pair is not stylistically identical in technical detail (Granny is extremely
 3. Improve interior using a curated set of real furniture/architectural assets and material maps, not more arbitrary boxes. Keep medium Android performance.
 4. Add footsteps and pursuit audio only after movement/AI event hooks are verified.
 5. Rebuild and install on Android; listen to music/ambience, inspect landscape UI, NPC appearance and performance.
+
+
+## APK artifact inspection — 2026-12-23
+
+- Downloaded the exact artifact `ANTON-Android-APK` from successful run `51405969935`.
+- ZIP contains `Anton.apk` (29,434,525 bytes).
+- Inspected APK archive: Godot imported sample assets exist for all four generated audio files: `horror_music.wav`, `house_ambience.wav`, `wood_knock.wav`, `door_creak.wav`. Therefore the generated audio assets are present inside the exported APK; actual audible playback still requires device testing.
+- APK SHA-256: `0eb15cca85740a2760a6558605fef7409f16057db24ba32a26bb09d4707f2001`.
+- This APK still contains the primitive NPC implementation because the user-supplied Granny GLB and Grandpa FBX/texture binaries are not yet in the GitHub project. Do not present this as the model-integrated build.
