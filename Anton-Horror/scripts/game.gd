@@ -39,6 +39,59 @@ func mat(col,rough=0.9,metal=0.0):
  m.metallic=metal
  return m
 
+func surface_mat(surface_name:String,col:Color):
+ var shader=Shader.new()
+ shader.code="""
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx;
+uniform vec4 base_color : source_color;
+uniform int surface_kind = 0;
+varying vec3 world_pos;
+float hash21(vec2 p) {
+ p=fract(p*vec2(123.34,456.21));
+ p+=dot(p,p+45.32);
+ return fract(p.x*p.y);
+}
+void vertex() {
+ world_pos=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+}
+void fragment() {
+ vec3 p=world_pos;
+ float grain=hash21(floor(p.xz*17.0))*0.045;
+ float shade=1.0;
+ if(surface_kind==1) {
+  vec2 plank=floor(vec2(p.x*1.6,p.z*1.25));
+  float seam=min(fract(p.x*1.6),fract(p.z*1.25));
+  float joint=step(seam,0.025);
+  float stagger=step(0.90,fract(p.z*0.42+floor(p.x*1.6)*0.37));
+  shade-=joint*0.20;
+  shade-=stagger*0.10;
+  shade+=sin(p.x*28.0+sin(p.z*3.0))*0.018;
+  grain+=hash21(plank)*0.035;
+ } else if(surface_kind==2) {
+  float stripe=step(0.965,fract(p.x*2.2));
+  float motif=step(0.91,fract(p.y*1.35))*step(0.82,fract(p.x*0.72));
+  shade-=stripe*0.07+motif*0.035;
+  grain+=hash21(floor(p.xy*8.0))*0.025;
+ } else {
+  grain+=hash21(floor(p.xy*12.0))*0.025;
+ }
+ ALBEDO=base_color.rgb*(shade+grain);
+ ROUGHNESS=0.88;
+}
+"""
+ var sm=ShaderMaterial.new()
+ sm.shader=shader
+ sm.set_shader_parameter("base_color",col)
+ var kind=0
+ var lower=surface_name.to_lower()
+ if lower.contains("floor") or lower.contains("ground") or lower.contains("stair"):
+  kind=1
+ elif lower.contains("wall") or lower.contains("partition") or lower.contains("ceiling"):
+  kind=2
+ sm.set_shader_parameter("surface_kind",kind)
+ return sm
+
 func box(n,p,s,col,solid=true):
  var b=StaticBody3D.new() if solid else Node3D.new()
  b.name=n
@@ -47,7 +100,7 @@ func box(n,p,s,col,solid=true):
  var mesh=BoxMesh.new()
  mesh.size=s
  mi.mesh=mesh
- mi.material_override=mat(col)
+ mi.material_override=surface_mat(n,col)
  b.add_child(mi)
  if solid:
   var c=CollisionShape3D.new()
@@ -67,16 +120,18 @@ func build_house():
  e.background_mode=Environment.BG_SKY
  e.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
  e.ambient_light_color=Color(0.20,0.19,0.18)
- e.ambient_light_energy=0.48
+ e.ambient_light_energy=0.62
  e.tonemap_mode=Environment.TONE_MAPPER_FILMIC
  e.fog_enabled=true
  e.fog_light_color=Color(0.12,0.13,0.15)
- e.fog_density=0.012
+ e.fog_density=0.006
  env.environment=e
  add_child(env)
  var sun=DirectionalLight3D.new()
  sun.rotation_degrees=Vector3(-48,-25,0)
- sun.light_energy=0.18
+ sun.light_energy=0.32
+ sun.shadow_enabled=true
+ sun.directional_shadow_max_distance=24.0
  add_child(sun)
  box("Ground",Vector3(0,-0.25,0),Vector3(22,.5,18),Color(.10,.10,.10))
  box("First floor",Vector3(0,0,0),Vector3(16,.15,12),Color(.28,.20,.14))
@@ -162,8 +217,9 @@ func build_house():
   var l=OmniLight3D.new()
   l.position=p
   l.light_color=Color(1,.70,.46)
-  l.light_energy=.85
-  l.omni_range=7
+  l.light_energy=.68
+  l.shadow_enabled=true
+  l.omni_range=6.5
   add_child(l)
  water_mesh=MeshInstance3D.new()
  var water=PlaneMesh.new()
