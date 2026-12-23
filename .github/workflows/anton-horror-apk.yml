@@ -17,9 +17,16 @@ jobs:
           java-version: '17'
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
-          # v3 is outdated; v4 uses current Android command-line tools.
-      - name: Install Android SDK packages
-        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+      - name: Install Android SDK packages required by Godot 4.3
+        run: |
+          sdkmanager "cmdline-tools;latest" "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;23.2.8568313" "cmake;3.10.2.4988404"
+      - name: Verify Android toolchain
+        run: |
+          test -x "$JAVA_HOME/bin/java"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          test -d "$ANDROID_HOME/ndk/23.2.8568313"
+          test -d "$ANDROID_HOME/cmake/3.10.2.4988404"
+          java -version
       - name: Download Godot 4.3
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -O godot.zip
@@ -33,12 +40,16 @@ jobs:
           cp templates/templates/* ~/.local/share/godot/export_templates/4.3.stable/
       - name: Import project
         working-directory: Anton-Horror
-        run: ../godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --quit
+        run: ../godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --quit --verbose
+      - name: Smoke test main scene and scripts
+        working-directory: Anton-Horror
+        run: ../godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path . --quit-after 3 --verbose
       - name: Export debug APK
         working-directory: Anton-Horror
         run: |
           mkdir -p build
-          ../godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path . --export-debug Android build/Anton.apk
+          ../godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path . --export-debug Android build/Anton.apk --verbose
+          test -s build/Anton.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
