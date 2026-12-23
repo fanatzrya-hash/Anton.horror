@@ -53,32 +53,46 @@ float hash21(vec2 p) {
  p+=dot(p,p+45.32);
  return fract(p.x*p.y);
 }
+float noise21(vec2 p) {
+ vec2 i=floor(p);
+ vec2 f=fract(p);
+ f=f*f*(3.0-2.0*f);
+ float a=hash21(i);
+ float b=hash21(i+vec2(1.0,0.0));
+ float c=hash21(i+vec2(0.0,1.0));
+ float d=hash21(i+vec2(1.0,1.0));
+ return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);
+}
 void vertex() {
  world_pos=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
 }
 void fragment() {
  vec3 p=world_pos;
- float grain=hash21(floor(p.xz*17.0))*0.045;
+ float broad_noise=noise21(p.xz*0.42);
+ float fine_noise=noise21(p.xz*5.5);
+ float grain=(broad_noise-0.5)*0.075+(fine_noise-0.5)*0.035;
  float shade=1.0;
  if(surface_kind==1) {
   vec2 plank=floor(vec2(p.x*1.6,p.z*1.25));
   float seam=min(fract(p.x*1.6),fract(p.z*1.25));
-  float joint=step(seam,0.025);
-  float stagger=step(0.90,fract(p.z*0.42+floor(p.x*1.6)*0.37));
-  shade-=joint*0.20;
-  shade-=stagger*0.10;
-  shade+=sin(p.x*28.0+sin(p.z*3.0))*0.018;
+  float joint=1.0-smoothstep(0.012,0.035,seam);
+  float stagger=1.0-smoothstep(0.965,0.985,fract(p.z*0.42+floor(p.x*1.6)*0.37));
+  float long_grain=sin(p.x*31.0+sin(p.z*4.0)*2.0)*0.022;
+  float knots=noise21(vec2(p.x*1.9,p.z*0.65));
+  shade-=joint*0.24+stagger*0.09;
+  shade+=long_grain+(knots-0.5)*0.07;
   grain+=hash21(plank)*0.035;
  } else if(surface_kind==2) {
-  float stripe=step(0.965,fract(p.x*2.2));
-  float motif=step(0.91,fract(p.y*1.35))*step(0.82,fract(p.x*0.72));
-  shade-=stripe*0.07+motif*0.035;
-  grain+=hash21(floor(p.xy*8.0))*0.025;
+  float stripe=1.0-smoothstep(0.965,0.985,fract(p.x*2.2));
+  float motif=1.0-smoothstep(0.91,0.94,fract(p.y*1.35))*smoothstep(0.82,0.85,fract(p.x*0.72));
+  float plaster=noise21(p.xy*3.8)*0.045;
+  shade-=stripe*0.045+motif*0.025;
+  grain+=hash21(floor(p.xy*8.0))*0.018+plaster;
  } else {
   grain+=hash21(floor(p.xy*12.0))*0.025;
  }
  ALBEDO=base_color.rgb*(shade+grain);
- ROUGHNESS=0.88;
+ ROUGHNESS=0.91;
 }
 """
  var sm=ShaderMaterial.new()
@@ -176,6 +190,24 @@ func build_house():
  make_prop("Телевизор",Vector3(-5.5,1.35,-5.35),Vector3(1.6,1.0,.18),"tv")
  make_prop("Ящик",Vector3(5.4,.75,-4.5),Vector3(.9,1.2,.65),"drawer")
  # Kitchen island and cabinets
+ box("Refrigerator body",Vector3(6.75,1.35,-4.75),Vector3(1.25,2.55,1.0),Color(.42,.43,.42))
+ decor("Refrigerator door",Vector3(6.75,1.38,-4.20),Vector3(1.13,2.38,.06),Color(.55,.55,.52))
+ decor("Fridge handle",Vector3(6.30,1.45,-4.14),Vector3(.045,.78,.05),Color(.18,.19,.19))
+ box("Stove top",Vector3(5.15,1.14,-1.0),Vector3(1.1,.07,.8),Color(.13,.14,.15))
+ for x in [4.85,5.45]:
+  for z in [-1.25,-.75]:
+   var burner=MeshInstance3D.new()
+   var burner_mesh=CylinderMesh.new()
+   burner_mesh.top_radius=.16
+   burner_mesh.bottom_radius=.16
+   burner_mesh.height=.035
+   burner.mesh=burner_mesh
+   burner.position=Vector3(x,1.20,z)
+   burner.material_override=mat(Color(.035,.035,.035),.45,.65)
+   add_child(burner)
+ for i in range(3):
+  decor("Kitchen upper cabinet",Vector3(4.4+i*.9,2.25,-5.45),Vector3(.82,.95,.5),Color(.30,.20,.13))
+  decor("Kitchen cabinet handle",Vector3(4.4+i*.9+.28,2.22,-5.17),Vector3(.035,.18,.035),Color(.48,.35,.18))
  # Architectural trim, ceiling joists and worn runner make the rooms read as a lived-in old house.
  for z in [-5.55,5.55]:
   decor("Timber baseboard",Vector3(0,.18,z),Vector3(15.5,.22,.12),Color(.16,.105,.07))
@@ -184,11 +216,27 @@ func build_house():
  for x in [-6.0,-2.0,2.0,6.0]:
   decor("Ceiling joist",Vector3(x,6.62,0),Vector3(.16,.28,11.5),Color(.17,.115,.08))
   decor("Upper ceiling joist",Vector3(x,3.66,0),Vector3(.12,.18,11.5),Color(.19,.13,.09))
- # Door frames and dark thresholds define the openings in the interior partitions.
- for p in [Vector3(-3,1.5,-1.05),Vector3(-3,1.5,2.85),Vector3(3,1.5,-3.15),Vector3(3,1.5,5.05)]:
-  decor("Door jamb",p+Vector3(-.12,0,0),Vector3(.16,3.0,.18),Color(.18,.115,.075))
-  decor("Door jamb",p+Vector3(.12,0,0),Vector3(.16,3.0,.18),Color(.18,.115,.075))
-  decor("Door lintel",p+Vector3(0,1.42,0),Vector3(.42,.16,.2),Color(.18,.115,.075))
+ # Door frames are aligned with the actual openings in the cross-walls.
+ # Each opening is framed at its two ends, with a timber lintel above.
+ for spec in [[-3.0,-2.05,0.35],[3.0,-0.40,2.00]]:
+  var wall_x:float=spec[0]
+  var edge_a:float=spec[1]
+  var edge_b:float=spec[2]
+  var center_z:float=(edge_a+edge_b)*0.5
+  for edge_z in [edge_a,edge_b]:
+   decor("Door jamb",Vector3(wall_x,1.5,edge_z),Vector3(.24,3.0,.18),Color(.18,.115,.075))
+  decor("Door lintel",Vector3(wall_x,2.94,center_z),Vector3(.24,.18,abs(edge_b-edge_a)+.18),Color(.18,.115,.075))
+  decor("Door threshold",Vector3(wall_x,.12,center_z),Vector3(.28,.12,abs(edge_b-edge_a)),Color(.20,.13,.085))
+  decor("Door hinge plate",Vector3(wall_x-.14,1.1,edge_a+.16),Vector3(.025,.20,.07),Color(.42,.30,.15))
+ # Matching upper-floor frames.
+ for spec in [[-3.0,-2.05,0.35],[3.0,-0.40,2.00]]:
+  var wall_x:float=spec[0]
+  var edge_a:float=spec[1]
+  var edge_b:float=spec[2]
+  var center_z:float=(edge_a+edge_b)*0.5
+  for edge_z in [edge_a,edge_b]:
+   decor("Upper door jamb",Vector3(wall_x,5.25,edge_z),Vector3(.22,2.7,.16),Color(.17,.11,.075))
+  decor("Upper door lintel",Vector3(wall_x,6.52,center_z),Vector3(.22,.16,abs(edge_b-edge_a)+.16),Color(.17,.11,.075))
  # Faded runner rug and small floorboards in the main hall.
  decor("Hall runner",Vector3(0,.085,2.0),Vector3(2.0,.025,5.4),Color(.22,.075,.065))
  for z in [-.5,.2,.9,1.6,2.3,3.0,3.7,4.4]:
@@ -231,6 +279,16 @@ func build_house():
   for off in [-.95,.95]:
    decor("Window frame",p+Vector3(off,0,.06),Vector3(.08,1.55,.12),Color(.20,.13,.09))
   decor("Window sill",p+Vector3(0,-.75,.08),Vector3(2.0,.10,.2),Color(.20,.13,.09))
+ # Wainscoting and narrow wall rails add depth to the long hall and living room.
+ for z in [-5.72,5.72]:
+  decor("Lower wall panel rail",Vector3(0,1.02,z),Vector3(15.5,.10,.10),Color(.22,.145,.09))
+  for x in [-6.8,-4.5,-2.2,0,2.2,4.5,6.8]:
+   decor("Wall panel stile",Vector3(x,.62,z),Vector3(.07,.75,.07),Color(.20,.13,.085))
+   decor("Wall panel inset",Vector3(x+1.05,.62,z+.018),Vector3(1.9,.68,.025),Color(.28,.21,.16),false)
+ for x in [-7.72,7.72]:
+  decor("Side wall rail",Vector3(x,1.02,0),Vector3(.10,.10,11.5),Color(.22,.145,.09))
+  for z in [-4.8,-2.4,0,2.4,4.8]:
+   decor("Side wall panel stile",Vector3(x,.62,z),Vector3(.07,.75,.07),Color(.20,.13,.085))
  # Wall pictures, books, plant pots.
  for y in [1.9,5.2]:
   decor("Picture frame",Vector3(0,y,-5.82),Vector3(1.1,.85,.08),Color(.17,.11,.08))
