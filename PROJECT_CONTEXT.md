@@ -1,6 +1,6 @@
 # ANTON HORROR — PROJECT HANDOFF
 
-Last updated: 2026-12-23 (maintenance pass 2)
+Last updated: 2026-12-23 (maintenance pass 3)
 
 ## Purpose
 A first-person 3D horror/sandbox game for Android, made with Godot 4.3. Working title: **АНТОН: БАБУШКА И ДЕД**. The player controls Anton in a two-storey family house. Household interactions increase chaos/anger; grandparents react and can chase the player. Hiding is part of the loop.
