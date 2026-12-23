@@ -22,6 +22,7 @@ func _ready():
  player.set_script(PLAYER)
  player.position=Vector3(0,1,4.5)
  add_child(player)
+ player.set_physics_process(false)
  spawn_npcs()
  build_hud()
  show_menu()
@@ -74,7 +75,11 @@ func build_house():
  add_child(sun)
  box("Ground",Vector3(0,-0.25,0),Vector3(22,.5,18),Color(.10,.10,.10))
  box("First floor",Vector3(0,0,0),Vector3(16,.15,12),Color(.28,.20,.14))
- box("Second floor",Vector3(0,3.8,0),Vector3(16,.18,12),Color(.22,.17,.13))
+ # Split the upper floor around the stairwell so the second storey is reachable.
+ box("Second floor north",Vector3(0,3.8,-1.95),Vector3(16,.18,8.1),Color(.22,.17,.13))
+ box("Second floor south",Vector3(0,3.8,5.325),Vector3(16,.18,1.35),Color(.22,.17,.13))
+ box("Second floor east",Vector3(3.8,3.8,3.375),Vector3(8.4,.18,2.55),Color(.22,.17,.13))
+ box("Second floor west",Vector3(-6.9,3.8,3.375),Vector3(2.2,.18,2.55),Color(.22,.17,.13))
  box("Ceiling",Vector3(0,6.8,0),Vector3(16,.2,12),Color(.08,.08,.09))
  box("North wall",Vector3(0,3.3,-6),Vector3(16,6.6,.25),Color(.32,.28,.23))
  box("South wall",Vector3(0,3.3,6),Vector3(16,6.6,.25),Color(.29,.25,.21))
@@ -177,6 +182,7 @@ func spawn_npcs():
   n.set_script(NPC)
   n.position=spec[1]
   add_child(n)
+  n.set_physics_process(false)
   npcs.append(n)
 
 func build_hud():
@@ -200,7 +206,7 @@ func build_hud():
  var interact=btn("ДЕЙСТВИЕ",Vector2(1030,570),Vector2(210,70))
  interact.pressed.connect(interact_action)
  var hide=btn("ПРЯТАТЬСЯ",Vector2(1030,490),Vector2(210,65))
- hide.pressed.connect(func(): player.hide_in_closet())
+ hide.pressed.connect(toggle_hide)
  var sprint=btn("БЕГ",Vector2(25,590),Vector2(130,65))
  sprint.button_down.connect(func(): player.mobile_sprint=true)
  sprint.button_up.connect(func(): player.mobile_sprint=false)
@@ -271,6 +277,9 @@ func show_settings():
 func start_game():
  menu.queue_free()
  started=true
+ player.set_physics_process(true)
+ for n in npcs:
+  n.set_physics_process(true)
  if not OS.has_feature("mobile"):
   Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
  say("Антон, только ничего не натвори...",3)
@@ -290,9 +299,17 @@ func interact_action():
  if not o.has_meta("kind"): return
  var k=o.get_meta("kind")
  if k=="hide":
-  player.hide_in_closet()
-  say("Антон затаился. Не шуми...")
+  if not player.hidden:
+   player.hide_in_closet()
+   say("Антон затаился. Не шуми...")
+  else:
+   player.hide_in_closet()
+   say("Ты выбрался из укрытия.")
   return
+ if o.has_meta("used") and o.get_meta("used"):
+  say("Здесь больше нечего делать.")
+  return
+ o.set_meta("used",true)
  chaos+=1
  anger=min(100,anger+18)
  match k:
@@ -314,6 +331,20 @@ func interact_action():
  for n in npcs:
   n.anger=anger
 
+func toggle_hide():
+ if not started or caught:
+  return
+ if player.hidden:
+  player.hide_in_closet()
+  say("Ты выбрался из укрытия.")
+  return
+ for prop in props:
+  if prop.get_meta("kind")=="hide" and player.global_position.distance_to(prop.global_position)<2.2:
+   player.hide_in_closet()
+   say("Антон затаился. Не шуми...")
+   return
+ say("Чтобы спрятаться, подойди к шкафу или другому укрытию.")
+
 func _unhandled_input(event):
  if not started or caught:
   return
@@ -321,8 +352,7 @@ func _unhandled_input(event):
   if event.keycode==KEY_E:
    interact_action()
   elif event.keycode==KEY_H:
-   player.hide_in_closet()
-   say("Антон затаился. Не шуми...")
+   toggle_hide()
 
 func _process(d):
  if not started: return
