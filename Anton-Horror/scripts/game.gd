@@ -81,10 +81,15 @@ func build_house():
  box("West wall",Vector3(-8,3.3,0),Vector3(.25,6.6,12),Color(.26,.24,.21))
  box("East wall",Vector3(8,3.3,0),Vector3(.25,6.6,12),Color(.26,.24,.21))
  # Interior partitions create a hallway, kitchen and living room.
- box("Partition A",Vector3(-3,1.5,-1.5),Vector3(.18,3,8.5),Color(.36,.29,.23))
- box("Partition B",Vector3(3,1.5,1),Vector3(.18,3,8),Color(.36,.29,.23))
- box("Upper partition A",Vector3(-3,5.25,-1.5),Vector3(.18,2.7,8.5),Color(.30,.25,.21))
- box("Upper partition B",Vector3(3,5.25,1),Vector3(.18,2.7,8),Color(.30,.25,.21))
+ # Interior walls are split into sections, leaving passable door openings.
+ box("Partition A north",Vector3(-3,1.5,-3.9),Vector3(.18,3,3.7),Color(.36,.29,.23))
+ box("Partition A south",Vector3(-3,1.5,1.55),Vector3(.18,3,2.4),Color(.36,.29,.23))
+ box("Partition B north",Vector3(3,1.5,-1.7),Vector3(.18,3,2.6),Color(.36,.29,.23))
+ box("Partition B south",Vector3(3,1.5,3.5),Vector3(.18,3,3.0),Color(.36,.29,.23))
+ box("Upper partition A north",Vector3(-3,5.25,-3.9),Vector3(.18,2.7,3.7),Color(.30,.25,.21))
+ box("Upper partition A south",Vector3(-3,5.25,1.55),Vector3(.18,2.7,2.4),Color(.30,.25,.21))
+ box("Upper partition B north",Vector3(3,5.25,-1.7),Vector3(.18,2.7,2.6),Color(.30,.25,.21))
+ box("Upper partition B south",Vector3(3,5.25,3.5),Vector3(.18,2.7,3.0),Color(.30,.25,.21))
  for i in range(10):
   box("Stair "+str(i),Vector3(-5.4+i*.52,.2+i*.36,3.4),Vector3(.60,.25,2.1),Color(.34,.23,.15))
  for side in [-1,1]:
