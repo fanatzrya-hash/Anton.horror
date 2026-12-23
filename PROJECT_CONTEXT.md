@@ -1,6 +1,6 @@
 # ANTON HORROR — PROJECT HANDOFF
 
-Last updated: 2026-12-23 (maintenance pass 3)
+Last updated: 2026-12-23 (maintenance pass 4)
 
 ## Purpose
 A first-person 3D horror/sandbox game for Android, made with Godot 4.3. Working title: **АНТОН: БАБУШКА И ДЕД**. The player controls Anton in a two-storey family house. Household interactions increase chaos/anger; grandparents react and can chase the player. Hiding is part of the loop.
@@ -52,7 +52,7 @@ Latest inspected workflow run before the current maintenance commit:
 - APK export on run 51394057261: failed because `gradle_build/min_sdk` and `gradle_build/target_sdk` were set while `gradle_build/use_gradle_build=false`. Godot reported that these SDK overrides are only valid when Gradle Build is enabled.
 - The debug-keystore fields are now all empty together, avoiding the earlier mixed-configuration error.
 
-Maintenance fix in this pass: removed the two unsupported SDK override fields and retained Godot's non-Gradle Android export path. **This must be validated by a new Actions run; do not state that APK export works until the workflow succeeds and the artifact is visible.**
+Maintenance fixes in this pass: removed unsupported SDK override fields; added the Java/Android SDK paths to a correctly structured `EditorSettings` resource in CI; added explicit checks for the debug/release Android export templates. The export still failed with a blank Godot configuration error. Investigation found a Godot Android export validation issue associated with ETC2/ASTC texture import being disabled; `rendering/textures/vram_compression/import_etc2_astc=true` has now been enabled in `project.godot`. **This diagnosis and fix must be validated by a new Actions run; do not state that APK export works until the workflow succeeds and the artifact is visible.**
 
 ## Safe asset sourcing
 Potential sources for future assets:
