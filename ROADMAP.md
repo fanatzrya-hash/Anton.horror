@@ -134,3 +134,26 @@ These are the files the owner supplied. Do not silently substitute unrelated mod
 - Keep the exact owner-approved character models; no substitutes.
 - Separate “implemented”, “CI passed”, and “tested on Android” in every status report.
 - Keep this document current after each substantial work pass.
+
+
+## 9. Additional research and current engineering pass — 2026-12-23
+
+### Character options reviewed
+The project already has owner-approved Granny/Grandpa archives in the conversation upload set. These are the preferred models; they must not be silently replaced. Their binaries have not yet been committed to Git, which is the blocking step for seeing them in the Android build.
+
+Fallback candidates researched in case the supplied assets cannot be transferred/imported:
+- Poly Molly Grandma + Grandpa: matched chunky low-poly pair, 25-bone humanoid rigs, built-in Idle/Walk/Run and other clips, GLB/FBX and Godot packages, commercial use under Poly Molly Free License. This is a cohesive pair but is more cartoon-like than the target screenshots. https://polymolly.dev/characters/grandma and https://polymolly.dev/characters/grandpa
+- Mint realistic-stylized Grandmother + Grandfather: CC0 GLB, approximately 19k triangles each, visually closer to a moderately detailed stylized human. The pages describe the models as static rather than animated, so they would require rigging/retargeting before use. https://mint.gg/free-3d-models/realistic-grandmother-character and https://mint.gg/free-3d-models/realistic-grandfather-character
+- Grab3D Cozy Villager Grandma + Grandpa: CC0, lightweight GLB pair, 13.7k and 11.7k triangles; the page's metadata is inconsistent (describes clips but also says static/no rig), so inspect actual binaries before relying on animation. https://grab3d.com/models/characters/cozy-villager-grandma/ and https://grab3d.com/models/characters/cozy-villager-grandpa/
+
+Decision: keep the owner's supplied models as P0. If binary transfer remains blocked, use Poly Molly as the most coherent rigged fallback pair, but request approval before switching.
+
+### Environment asset research
+- Poly Haven has individual worn/vintage furniture models in GLTF with CC0 licensing. Use a curated set of furniture assets rather than importing a giant pack. Example: https://polyhaven.com/a/WoodenTable_01
+- Quaternius Ultimate House Interior Pack has 80+ GLB/FBX interior models and is CC0, but its low-poly art style may not match the character target. Use only if a deliberate stylized direction is chosen; do not dump the full pack into the project. https://poly.pizza/bundle/Ultimate-House-Interior-Pack-2SXnFbwFzm
+
+### Code pass
+- Local OmniLight3D shadows have been disabled for Android performance; the directional light remains the main shadow-casting light. This is an optimization, not a visual-quality claim. It needs a device performance check.
+- Added `CLAUDE.md` with a scoped optional second-agent brief. If Claude is used, it must work in its own branch and open a PR; it must not overwrite this development branch or substitute unapproved character models.
+- Latest verified Android CI run before the local-light optimization: run `51420265815`, commit `7d1556b1d86171ec3fb4d902bafeb1827d54b716`, all steps succeeded and artifact `ANTON-Android-APK` was uploaded (29,371,929 bytes; artifact ID `17698548290`). This APK does not contain the owner-approved uploaded character binaries; it is not evidence that the final characters are integrated.
+- The local-light optimization has triggered a newer build; record its result only after the workflow completes.
