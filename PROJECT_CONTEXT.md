@@ -133,3 +133,7 @@ These are source leads only. A link or license description is NOT proof that an 
 
 - Main menu rebuilt as a responsive centered layout with title, tagline, Play, Settings and Exit; HUD is hidden behind the menu and shown only after starting the game.
 - Added CanvasItem stretch with keep-aspect behavior for landscape UI scaling.
+
+- The Android workflow now attempts to fetch the two rigged CC0 Cozy Villager GLBs from Grab3D at build time into `Anton-Horror/models/characters/`. The exact files are `grandma.glb` and `grandpa.glb`; the workflow checks both downloads are non-empty before import.
+- `grandparent.gd` now loads the corresponding GLB scene when present, searches recursively for its AnimationPlayer, and switches Idle/Walk/Run clips based on AI movement. The old primitive figure remains only as a fallback if the model asset is absent.
+- This download/import/runtime path is not yet verified. CI run #26 is pending; if the host blocks the downloads or the GLBs import differently than expected, inspect logs and correct the pipeline before claiming the models work.
