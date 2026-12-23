@@ -48,6 +48,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 uniform vec4 base_color : source_color;
 uniform int surface_kind = 0;
 varying vec3 world_pos;
+varying vec3 world_normal;
 float hash21(vec2 p) {
  p=fract(p*vec2(123.34,456.21));
  p+=dot(p,p+45.32);
@@ -65,6 +66,7 @@ float noise21(vec2 p) {
 }
 void vertex() {
  world_pos=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+ world_normal=normalize((MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);
 }
 void fragment() {
  vec3 p=world_pos;
@@ -85,9 +87,14 @@ void fragment() {
  } else if(surface_kind==2) {
   float stripe=1.0-smoothstep(0.965,0.985,fract(p.x*2.2));
   float motif=1.0-smoothstep(0.91,0.94,fract(p.y*1.35))*smoothstep(0.82,0.85,fract(p.x*0.72));
-  float plaster=noise21(p.xy*3.8)*0.045;
-  shade-=stripe*0.045+motif*0.025;
-  grain+=hash21(floor(p.xy*8.0))*0.018+plaster;
+  vec2 wall_uv=abs(world_normal.z)>abs(world_normal.x) ? p.xy : p.zy;
+  vec2 floral_cell=fract(wall_uv*vec2(0.72,1.05))-0.5;
+  float floral_ring=1.0-smoothstep(0.025,0.065,abs(length(floral_cell*vec2(1.0,0.82))-0.235));
+  float floral_center=1.0-smoothstep(0.045,0.075,length(floral_cell));
+  float diamond=1.0-smoothstep(0.018,0.05,abs(abs(floral_cell.x)+abs(floral_cell.y)-0.47));
+  float plaster=noise21(wall_uv*3.8)*0.045;
+  shade-=stripe*0.045+motif*0.025+floral_ring*0.055+floral_center*0.075+diamond*0.035;
+  grain+=hash21(floor(wall_uv*8.0))*0.018+plaster;
  } else {
   grain+=hash21(floor(p.xy*12.0))*0.025;
  }
@@ -134,42 +141,42 @@ func build_house():
  var e=Environment.new()
  e.background_mode=Environment.BG_SKY
  e.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
- e.ambient_light_color=Color(0.20,0.19,0.18)
- e.ambient_light_energy=0.62
+ e.ambient_light_color=Color(0.17,0.18,0.20)
+ e.ambient_light_energy=0.74
  e.tonemap_mode=Environment.TONE_MAPPER_FILMIC
  e.fog_enabled=true
- e.fog_light_color=Color(0.12,0.13,0.15)
- e.fog_density=0.006
+ e.fog_light_color=Color(0.10,0.115,0.14)
+ e.fog_density=0.008
  env.environment=e
  add_child(env)
  var sun=DirectionalLight3D.new()
  sun.rotation_degrees=Vector3(-48,-25,0)
- sun.light_energy=0.32
+ sun.light_energy=0.24
  sun.shadow_enabled=true
  sun.directional_shadow_max_distance=24.0
  add_child(sun)
- box("Ground",Vector3(0,-0.25,0),Vector3(22,.5,18),Color(.10,.10,.10))
- box("First floor",Vector3(0,0,0),Vector3(16,.15,12),Color(.28,.20,.14))
+ box("Ground",Vector3(0,-0.25,0),Vector3(22,.5,18),Color(.065,.07,.08))
+ box("First floor",Vector3(0,0,0),Vector3(16,.15,12),Color(.20,.20,.19))
  # Split the upper floor around the stairwell so the second storey is reachable.
- box("Second floor north",Vector3(0,3.8,-1.95),Vector3(16,.18,8.1),Color(.22,.17,.13))
- box("Second floor south",Vector3(0,3.8,5.325),Vector3(16,.18,1.35),Color(.22,.17,.13))
- box("Second floor east",Vector3(3.8,3.8,3.375),Vector3(8.4,.18,2.55),Color(.22,.17,.13))
- box("Second floor west",Vector3(-6.9,3.8,3.375),Vector3(2.2,.18,2.55),Color(.22,.17,.13))
- box("Ceiling",Vector3(0,6.8,0),Vector3(16,.2,12),Color(.08,.08,.09))
- box("North wall",Vector3(0,3.3,-6),Vector3(16,6.6,.25),Color(.32,.28,.23))
- box("South wall",Vector3(0,3.3,6),Vector3(16,6.6,.25),Color(.29,.25,.21))
- box("West wall",Vector3(-8,3.3,0),Vector3(.25,6.6,12),Color(.26,.24,.21))
- box("East wall",Vector3(8,3.3,0),Vector3(.25,6.6,12),Color(.26,.24,.21))
+ box("Second floor north",Vector3(0,3.8,-1.95),Vector3(16,.18,8.1),Color(.17,.17,.17))
+ box("Second floor south",Vector3(0,3.8,5.325),Vector3(16,.18,1.35),Color(.17,.17,.17))
+ box("Second floor east",Vector3(3.8,3.8,3.375),Vector3(8.4,.18,2.55),Color(.17,.17,.17))
+ box("Second floor west",Vector3(-6.9,3.8,3.375),Vector3(2.2,.18,2.55),Color(.17,.17,.17))
+ box("Ceiling",Vector3(0,6.8,0),Vector3(16,.2,12),Color(.065,.07,.08))
+ box("North wall",Vector3(0,3.3,-6),Vector3(16,6.6,.25),Color(.21,.21,.22))
+ box("South wall",Vector3(0,3.3,6),Vector3(16,6.6,.25),Color(.20,.20,.21))
+ box("West wall",Vector3(-8,3.3,0),Vector3(.25,6.6,12),Color(.19,.20,.21))
+ box("East wall",Vector3(8,3.3,0),Vector3(.25,6.6,12),Color(.19,.20,.21))
  # Interior partitions create a hallway, kitchen and living room.
  # Interior walls are split into sections, leaving passable door openings.
- box("Partition A north",Vector3(-3,1.5,-3.9),Vector3(.18,3,3.7),Color(.36,.29,.23))
- box("Partition A south",Vector3(-3,1.5,1.55),Vector3(.18,3,2.4),Color(.36,.29,.23))
- box("Partition B north",Vector3(3,1.5,-1.7),Vector3(.18,3,2.6),Color(.36,.29,.23))
- box("Partition B south",Vector3(3,1.5,3.5),Vector3(.18,3,3.0),Color(.36,.29,.23))
- box("Upper partition A north",Vector3(-3,5.25,-3.9),Vector3(.18,2.7,3.7),Color(.30,.25,.21))
- box("Upper partition A south",Vector3(-3,5.25,1.55),Vector3(.18,2.7,2.4),Color(.30,.25,.21))
- box("Upper partition B north",Vector3(3,5.25,-1.7),Vector3(.18,2.7,2.6),Color(.30,.25,.21))
- box("Upper partition B south",Vector3(3,5.25,3.5),Vector3(.18,2.7,3.0),Color(.30,.25,.21))
+ box("Partition A north",Vector3(-3,1.5,-3.9),Vector3(.18,3,3.7),Color(.23,.22,.22))
+ box("Partition A south",Vector3(-3,1.5,1.55),Vector3(.18,3,2.4),Color(.23,.22,.22))
+ box("Partition B north",Vector3(3,1.5,-1.7),Vector3(.18,3,2.6),Color(.23,.22,.22))
+ box("Partition B south",Vector3(3,1.5,3.5),Vector3(.18,3,3.0),Color(.23,.22,.22))
+ box("Upper partition A north",Vector3(-3,5.25,-3.9),Vector3(.18,2.7,3.7),Color(.18,.19,.20))
+ box("Upper partition A south",Vector3(-3,5.25,1.55),Vector3(.18,2.7,2.4),Color(.18,.19,.20))
+ box("Upper partition B north",Vector3(3,5.25,-1.7),Vector3(.18,2.7,2.6),Color(.18,.19,.20))
+ box("Upper partition B south",Vector3(3,5.25,3.5),Vector3(.18,2.7,3.0),Color(.18,.19,.20))
  for i in range(10):
   box("Stair "+str(i),Vector3(-5.4+i*.52,.2+i*.36,3.4),Vector3(.60,.25,2.1),Color(.34,.23,.15))
  for side in [-1,1]:
