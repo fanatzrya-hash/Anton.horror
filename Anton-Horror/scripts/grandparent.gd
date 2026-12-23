@@ -10,6 +10,8 @@ var left_leg:Node3D
 var right_leg:Node3D
 var left_arm:Node3D
 var right_arm:Node3D
+var model_animation:AnimationPlayer
+var model_instance:Node3D
 func _ready():
  home=global_position
  var c=CollisionShape3D.new()
@@ -18,6 +20,18 @@ func _ready():
  s.height=1.72
  c.shape=s
  add_child(c)
+ var model_path="res://models/characters/grandma.glb" if name=="Бабушка" else "res://models/characters/grandpa.glb"
+ if ResourceLoader.exists(model_path):
+  var packed=load(model_path) as PackedScene
+  if packed:
+   model_instance=packed.instantiate()
+   model_instance.name="CharacterModel"
+   add_child(model_instance)
+   model_instance.position.y=-0.88
+   model_animation=_find_animation_player(model_instance)
+   _play_model_animation("Idle")
+   _wander()
+   return
  body=MeshInstance3D.new()
  var torso=CapsuleMesh.new()
  torso.radius=0.36
@@ -80,6 +94,26 @@ func _limb(p,col):
  mesh.material_override=mat
  pivot.add_child(mesh)
  return pivot
+func _find_animation_player(root:Node) -> AnimationPlayer:
+ if root is AnimationPlayer:
+  return root
+ for child in root.get_children():
+  var found=_find_animation_player(child)
+  if found:
+   return found
+ return null
+
+func _play_model_animation(preferred:String) -> void:
+ if model_animation==null:
+  return
+ for clip in model_animation.get_animation_list():
+  if clip.to_lower()==preferred.to_lower():
+   if model_animation.current_animation!=clip:
+    model_animation.play(clip)
+   return
+ if preferred=="Run":
+  _play_model_animation("Walk")
+
 func _wander():
  wander=home+Vector3(randf_range(-2.5,2.5),0,randf_range(-2.5,2.5))
  wait=randf_range(2,4)
@@ -90,6 +124,8 @@ func _physics_process(d):
  delta.y=0
  var moving=delta.length()>0.45
  var sp=2.9 if chase else 0.9
+ if model_instance:
+  _play_model_animation("Run" if chase and moving else ("Walk" if moving else "Idle"))
  if moving:
   var dir=delta.normalized()
   velocity.x=dir.x*sp
@@ -102,10 +138,11 @@ func _physics_process(d):
   if not chase:
    wait-=d
    if wait<=0: _wander()
- left_leg.rotation.x=sin(walk_time)*0.45 if moving else move_toward(left_leg.rotation.x,0,d*3)
- right_leg.rotation.x=-sin(walk_time)*0.45 if moving else move_toward(right_leg.rotation.x,0,d*3)
- left_arm.rotation.x=-sin(walk_time)*0.35 if moving else move_toward(left_arm.rotation.x,0,d*3)
- right_arm.rotation.x=sin(walk_time)*0.35 if moving else move_toward(right_arm.rotation.x,0,d*3)
+ if left_leg:
+  left_leg.rotation.x=sin(walk_time)*0.45 if moving else move_toward(left_leg.rotation.x,0,d*3)
+  right_leg.rotation.x=-sin(walk_time)*0.45 if moving else move_toward(right_leg.rotation.x,0,d*3)
+  left_arm.rotation.x=-sin(walk_time)*0.35 if moving else move_toward(left_arm.rotation.x,0,d*3)
+  right_arm.rotation.x=sin(walk_time)*0.35 if moving else move_toward(right_arm.rotation.x,0,d*3)
  if not is_on_floor(): velocity.y-=18*d
  else: velocity.y=0
  move_and_slide()
