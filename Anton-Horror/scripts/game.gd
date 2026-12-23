@@ -1,0 +1,338 @@
+extends Node3D
+const PLAYER=preload("res://scripts/player.gd")
+const NPC=preload("res://scripts/grandparent.gd")
+var player
+var npcs=[]
+var anger=0.0
+var chaos=0
+var started=false
+var menu:CanvasLayer
+var hud:CanvasLayer
+var props=[]
+var msg=""
+var msg_time=0.0
+var water_level=0.0
+var water_mesh:MeshInstance3D
+var caught=false
+
+func _ready():
+ randomize()
+ build_house()
+ player=CharacterBody3D.new()
+ player.set_script(PLAYER)
+ player.position=Vector3(0,1,4.5)
+ add_child(player)
+ spawn_npcs()
+ build_hud()
+ show_menu()
+
+func mat(col,rough=0.9,metal=0.0):
+ var m=StandardMaterial3D.new()
+ m.albedo_color=col
+ m.roughness=rough
+ m.metallic=metal
+ return m
+
+func box(n,p,s,col,solid=true):
+ var b=StaticBody3D.new() if solid else Node3D.new()
+ b.name=n
+ b.position=p
+ var mi=MeshInstance3D.new()
+ var mesh=BoxMesh.new()
+ mesh.size=s
+ mi.mesh=mesh
+ mi.material_override=mat(col)
+ b.add_child(mi)
+ if solid:
+  var c=CollisionShape3D.new()
+  var sh=BoxShape3D.new()
+  sh.size=s
+  c.shape=sh
+  b.add_child(c)
+ add_child(b)
+ return b
+
+func decor(n,p,s,col):
+ return box(n,p,s,col,false)
+
+func build_house():
+ var env=WorldEnvironment.new()
+ var e=Environment.new()
+ e.background_mode=Environment.BG_SKY
+ e.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+ e.ambient_light_color=Color(0.20,0.19,0.18)
+ e.ambient_light_energy=0.48
+ e.tonemap_mode=Environment.TONE_MAPPER_FILMIC
+ e.fog_enabled=true
+ e.fog_light_color=Color(0.12,0.13,0.15)
+ e.fog_density=0.012
+ env.environment=e
+ add_child(env)
+ var sun=DirectionalLight3D.new()
+ sun.rotation_degrees=Vector3(-48,-25,0)
+ sun.light_energy=0.18
+ add_child(sun)
+ box("Ground",Vector3(0,-0.25,0),Vector3(22,.5,18),Color(.10,.10,.10))
+ box("First floor",Vector3(0,0,0),Vector3(16,.15,12),Color(.28,.20,.14))
+ box("Second floor",Vector3(0,3.8,0),Vector3(16,.18,12),Color(.22,.17,.13))
+ box("Ceiling",Vector3(0,6.8,0),Vector3(16,.2,12),Color(.08,.08,.09))
+ box("North wall",Vector3(0,3.3,-6),Vector3(16,6.6,.25),Color(.32,.28,.23))
+ box("South wall",Vector3(0,3.3,6),Vector3(16,6.6,.25),Color(.29,.25,.21))
+ box("West wall",Vector3(-8,3.3,0),Vector3(.25,6.6,12),Color(.26,.24,.21))
+ box("East wall",Vector3(8,3.3,0),Vector3(.25,6.6,12),Color(.26,.24,.21))
+ # Interior partitions create a hallway, kitchen and living room.
+ box("Partition A",Vector3(-3,1.5,-1.5),Vector3(.18,3,8.5),Color(.36,.29,.23))
+ box("Partition B",Vector3(3,1.5,1),Vector3(.18,3,8),Color(.36,.29,.23))
+ box("Upper partition A",Vector3(-3,5.25,-1.5),Vector3(.18,2.7,8.5),Color(.30,.25,.21))
+ box("Upper partition B",Vector3(3,5.25,1),Vector3(.18,2.7,8),Color(.30,.25,.21))
+ for i in range(10):
+  box("Stair "+str(i),Vector3(-5.4+i*.52,.2+i*.36,3.4),Vector3(.60,.25,2.1),Color(.34,.23,.15))
+ for side in [-1,1]:
+  decor("Stair rail",Vector3(-5.45+side*.82,1.85,3.4),Vector3(.10,3.5,.10),Color(.22,.14,.09))
+ # Living room furniture
+ box("Sofa base",Vector3(-5.5,.48,-3.7),Vector3(2.8,.65,1.05),Color(.20,.10,.09))
+ box("Sofa back",Vector3(-5.5,1.0,-4.12),Vector3(2.8,.95,.25),Color(.25,.13,.12))
+ for x in [-6.5,-5.5,-4.5]:
+  box("Sofa cushion",Vector3(x,.84,-3.65),Vector3(.82,.18,.82),Color(.38,.22,.20),false)
+ box("Coffee table",Vector3(-5.3,.55,-1.7),Vector3(2.0,.12,1.1),Color(.28,.18,.12))
+ for x in [-6.1,-4.5]:
+  for z in [-2.1,-1.3]:
+   decor("Table leg",Vector3(x,.27,z),Vector3(.10,.52,.10),Color(.18,.12,.08))
+ make_prop("Ваза",Vector3(-5.2,1.05,-1.7),Vector3(.42,.72,.42),"vase")
+ make_prop("Шкаф",Vector3(5.5,1.1,2),Vector3(1.2,2,.7),"cabinet")
+ make_prop("Укрытие",Vector3(-5.5,1.2,1.5),Vector3(1.1,2.4,.8),"hide")
+ make_prop("Кран",Vector3(5.1,1,-1.2),Vector3(.5,.9,.5),"tap")
+ make_prop("Телевизор",Vector3(-5.5,1.35,-5.35),Vector3(1.6,1.0,.18),"tv")
+ make_prop("Ящик",Vector3(5.4,.75,-4.5),Vector3(.9,1.2,.65),"drawer")
+ # Kitchen island and cabinets
+ box("Kitchen counter",Vector3(5.2,1.0,-1.0),Vector3(3.0,.18,1.1),Color(.48,.43,.36))
+ box("Kitchen base",Vector3(5.2,.48,-1.0),Vector3(2.8,.85,.9),Color(.31,.22,.15))
+ for x in [4.1,5.2,6.3]:
+  decor("Cabinet door",Vector3(x,.48,-.535),Vector3(.95,.65,.035),Color(.48,.34,.23))
+ decor("Sink",Vector3(5.1,1.12,-1.0),Vector3(.8,.06,.55),Color(.22,.24,.25),)
+ # Dining table and chairs
+ box("Dining table",Vector3(1.0,.9,-3.8),Vector3(2.5,.15,1.25),Color(.35,.23,.15))
+ for x in [-.05,2.05]:
+  for z in [-4.25,-3.35]:
+   box("Chair seat",Vector3(x,.52,z),Vector3(.65,.12,.65),Color(.28,.18,.12))
+   box("Chair back",Vector3(x,.95,z+.27),Vector3(.65,.85,.10),Color(.28,.18,.12))
+ # Upstairs bedroom
+ box("Bed frame",Vector3(-5.3,4.25,-3.6),Vector3(2.5,.35,2.8),Color(.28,.18,.13))
+ box("Mattress",Vector3(-5.3,4.5,-3.6),Vector3(2.4,.28,2.7),Color(.62,.56,.47))
+ for x in [-6.0,-4.7]:
+  box("Pillow",Vector3(x,4.68,-4.45),Vector3(.85,.18,.55),Color(.78,.73,.65),false)
+ make_prop("Верхний шкаф",Vector3(5.7,5,-3.8),Vector3(1,2.2,.8),"hide")
+ box("Bedside table",Vector3(-3.3,4.5,-4.3),Vector3(.8,.9,.8),Color(.32,.21,.14))
+ # Window glass, frames and curtains.
+ for p in [Vector3(-2.0,2.0,-5.82),Vector3(7.82,2.1,0.0),Vector3(-2.0,5.0,-5.82),Vector3(7.82,5.0,0.0)]:
+  var glass=decor("Window glass",p,Vector3(1.8,1.4,.06),Color(.10,.17,.22))
+  var gm=mat(Color(.20,.31,.38,.42),.2,.1)
+  gm.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+  glass.get_child(0).material_override=gm
+  for off in [-.95,.95]:
+   decor("Window frame",p+Vector3(off,0,.06),Vector3(.08,1.55,.12),Color(.20,.13,.09))
+  decor("Window sill",p+Vector3(0,-.75,.08),Vector3(2.0,.10,.2),Color(.20,.13,.09))
+ # Wall pictures, books, plant pots.
+ for y in [1.9,5.2]:
+  decor("Picture frame",Vector3(0,y,-5.82),Vector3(1.1,.85,.08),Color(.17,.11,.08))
+  decor("Picture art",Vector3(0,y,-5.76),Vector3(.92,.67,.035),Color(.31,.34,.29))
+ for i in range(5):
+  decor("Books",Vector3(4.5+i*.16,1.55,2.42),Vector3(.13,.5,.45),[Color(.40,.16,.12),Color(.18,.28,.25),Color(.48,.37,.19)][i%3])
+ for p in [Vector3(-6.8,.65,-2.5),Vector3(6.6,.65,4.7),Vector3(1.0,4.8,-2.2)]:
+  decor("Plant pot",p,Vector3(.42,.5,.42),Color(.30,.16,.11))
+  decor("Plant leaves",p+Vector3(0,.55,0),Vector3(.75,.85,.75),Color(.14,.25,.15))
+ # Ceiling lamps and warm pools of light.
+ for p in [Vector3(-5,2.8,-4),Vector3(5,2.8,-4),Vector3(-5,2.8,4),Vector3(5,2.8,4),Vector3(-5,6,-4),Vector3(5,6,-4)]:
+  decor("Lamp shade",p,Vector3(.55,.14,.55),Color(.58,.42,.25))
+  var l=OmniLight3D.new()
+  l.position=p
+  l.light_color=Color(1,.70,.46)
+  l.light_energy=.85
+  l.omni_range=7
+  add_child(l)
+ water_mesh=MeshInstance3D.new()
+ var water=PlaneMesh.new()
+ water.size=Vector2(2.4,1.8)
+ water_mesh.mesh=water
+ water_mesh.position=Vector3(5.1,.16,-1.2)
+ water_mesh.material_override=mat(Color(.12,.28,.34,.55),.18,.2)
+ water_mesh.visible=false
+ add_child(water_mesh)
+
+func make_prop(n,p,s,k):
+ var o=box(n,p,s,Color(.36,.24,.14))
+ o.set_meta("kind",k)
+ props.append(o)
+ return o
+
+func spawn_npcs():
+ for spec in [["Бабушка",Vector3(-5,.9,-4)],["Дедушка",Vector3(5,.9,-4)]]:
+  var n=CharacterBody3D.new()
+  n.name=spec[0]
+  n.set_script(NPC)
+  n.position=spec[1]
+  add_child(n)
+  npcs.append(n)
+
+func build_hud():
+ hud=CanvasLayer.new()
+ add_child(hud)
+ var cross=Label.new()
+ cross.text="+"
+ cross.position=Vector2(632,345)
+ cross.add_theme_font_size_override("font_size",24)
+ hud.add_child(cross)
+ var status=Label.new()
+ status.name="Status"
+ status.position=Vector2(18,18)
+ status.add_theme_font_size_override("font_size",19)
+ hud.add_child(status)
+ var message=Label.new()
+ message.name="Message"
+ message.position=Vector2(18,48)
+ message.add_theme_font_size_override("font_size",20)
+ hud.add_child(message)
+ var interact=btn("ДЕЙСТВИЕ",Vector2(1030,570),Vector2(210,70))
+ interact.pressed.connect(interact_action)
+ var hide=btn("ПРЯТАТЬСЯ",Vector2(1030,490),Vector2(210,65))
+ hide.pressed.connect(func(): player.hide_in_closet())
+ var sprint=btn("БЕГ",Vector2(25,590),Vector2(130,65))
+ sprint.button_down.connect(func(): player.mobile_sprint=true)
+ sprint.button_up.connect(func(): player.mobile_sprint=false)
+ for spec in [["▲",Vector2(95,455),"forward"],["▼",Vector2(95,575),"back"],["◀",Vector2(25,515),"left"],["▶",Vector2(165,515),"right"]]:
+  var b=btn(spec[0],spec[1],Vector2(62,58))
+  b.button_down.connect(func(): player.set_mobile_move(spec[2],true))
+  b.button_up.connect(func(): player.set_mobile_move(spec[2],false))
+
+func btn(t,p,s):
+ var b=Button.new()
+ b.text=t
+ b.position=p
+ b.size=s
+ b.add_theme_font_size_override("font_size",16)
+ b.modulate=Color(1,1,1,.82)
+ hud.add_child(b)
+ return b
+
+func show_menu():
+ menu=CanvasLayer.new()
+ add_child(menu)
+ var shade=ColorRect.new()
+ shade.color=Color(.015,.02,.03,.72)
+ shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ menu.add_child(shade)
+ var title=Label.new()
+ title.text="АНТОН\nБАБУШКА И ДЕД"
+ title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ title.position=Vector2(350,100)
+ title.size=Vector2(580,170)
+ title.add_theme_font_size_override("font_size",48)
+ title.add_theme_color_override("font_color",Color(.9,.78,.67))
+ menu.add_child(title)
+ var subtitle=Label.new()
+ subtitle.text="Сначала всё было спокойно..."
+ subtitle.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ subtitle.position=Vector2(350,265)
+ subtitle.size=Vector2(580,40)
+ subtitle.add_theme_font_size_override("font_size",20)
+ menu.add_child(subtitle)
+ var play=Button.new()
+ play.text="ИГРАТЬ"
+ play.position=Vector2(520,390)
+ play.size=Vector2(240,70)
+ play.add_theme_font_size_override("font_size",26)
+ play.pressed.connect(start_game)
+ menu.add_child(play)
+ var settings=Button.new()
+ settings.text="НАСТРОЙКИ"
+ settings.position=Vector2(520,475)
+ settings.size=Vector2(240,58)
+ settings.pressed.connect(show_settings)
+ menu.add_child(settings)
+ var hint=Label.new()
+ hint.text="WASD — движение  |  E — действие  |  Shift — бег"
+ hint.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ hint.position=Vector2(250,620)
+ hint.size=Vector2(780,35)
+ menu.add_child(hint)
+
+func show_settings():
+ var d=AcceptDialog.new()
+ d.title="Настройки"
+ d.dialog_text="Мобильная графика: GL Compatibility\nУправление: сенсорное + клавиатура\nЗвук: тревожная фоновая атмосфера"
+ add_child(d)
+ d.popup_centered()
+
+func start_game():
+ menu.queue_free()
+ started=true
+ if not OS.has_feature("mobile"):
+  Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+ say("Антон, только ничего не натвори...",3)
+
+func say(t,tm=2.5):
+ msg=t
+ msg_time=tm
+
+func interact_action():
+ if not started or caught: return
+ var cam=player.get_node("Head/Camera3D")
+ var q=PhysicsRayQueryParameters3D.create(cam.global_position,cam.global_position-cam.global_transform.basis.z*3.2)
+ q.exclude=[player]
+ var hit=get_world_3d().direct_space_state.intersect_ray(q)
+ if hit.is_empty(): return
+ var o=hit.collider
+ if not o.has_meta("kind"): return
+ var k=o.get_meta("kind")
+ if k=="hide":
+  player.hide_in_closet()
+  say("Антон затаился. Не шуми...")
+  return
+ chaos+=1
+ anger=min(100,anger+18)
+ match k:
+  "vase":
+   o.visible=false
+   say("Ваза разбита. Бабушка: «АНТО-О-ОН!»")
+  "cabinet":
+   o.scale.y=.55
+   say("Шкаф зашатался. Кажется, они услышали.")
+  "tap":
+   water_level=1.0
+   water_mesh.visible=true
+   say("Кран открыт. На кухне начинает разливаться вода...")
+  "tv":
+   say("Телевизор включился с громким треском.")
+  "drawer":
+   o.position.y-=.25
+   say("Ящик выдвинут. Внутри старые фотографии.")
+ for n in npcs:
+  n.anger=anger
+
+func _process(d):
+ if not started: return
+ msg_time-=d
+ hud.get_node("Message").text=msg if msg_time>0 else ""
+ hud.get_node("Status").text="Раздражение: %d%%  |  Беспорядок: %d" %[int(anger),chaos]
+ if water_level>0:
+  water_mesh.scale.x=min(2.8,water_mesh.scale.x+d*.08)
+  water_mesh.scale.z=min(2.2,water_mesh.scale.z+d*.06)
+ for n in npcs:
+  n.anger=anger
+  n.target=player if anger>=25 else null
+  if n.global_position.distance_to(player.global_position)<1.15 and not player.hidden and not caught:
+   caught=true
+   Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+   say("ТЕБЯ ПОЙМАЛИ. Бабушка и дедушка всё увидели.",8)
+   var overlay=ColorRect.new()
+   overlay.color=Color(0.02,0.01,0.01,.88)
+   overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+   hud.add_child(overlay)
+   var label=Label.new()
+   label.text="ПОПАЛСЯ!\nАнтон, разговор будет долгим..."
+   label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+   label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+   label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+   label.add_theme_font_size_override("font_size",36)
+   overlay.add_child(label)
+   break
