@@ -2,10 +2,10 @@ extends CharacterBody3D
 
 const GRANNY_MODEL := "res://models/characters/granny/Granny.glb"
 const GRANDPA_MODEL := "res://models/characters/grandpa/Village_Character_Grandpa.fbx"
-const GRANDPA_COLOR := "res://models/characters/grandpa/Village_Character_Grandpa_color.png"
-const GRANDPA_NORMAL := "res://models/characters/grandpa/Village_Character_Grandpa_normal.png"
-const GRANDPA_ROUGHNESS := "res://models/characters/grandpa/Village_Character_Grandpa_roughness.png"
-const GRANDPA_METALLIC := "res://models/characters/grandpa/Village_Character_Grandpa_metallic.png"
+const GRANDPA_COLOR := "res://models/characters/grandpa/Village_Character_Grandpa_color.webp"
+const GRANDPA_NORMAL := "res://models/characters/grandpa/Village_Character_Grandpa_normal.webp"
+const GRANDPA_ROUGHNESS := "res://models/characters/grandpa/Village_Character_Grandpa_roughness.webp"
+const GRANDPA_METALLIC := "res://models/characters/grandpa/Village_Character_Grandpa_metallic.webp"
 
 var anger := 0.0
 var target: Node3D
@@ -61,12 +61,10 @@ func _load_character_model() -> void:
  visual_root.add_child(model)
  # The supplied Granny GLB is a small, fully rigged mesh. Grandpa's FBX is
  # authored at approximately human scale, so the two use separate scale factors.
- model.scale = Vector3.ONE * (1.48 if is_granny else 1.0)
- if is_granny:
-  model.rotation_degrees.y = 180.0
- else:
-  model.rotation_degrees.y = 180.0
+ model.rotation_degrees.y = 180.0
+ if not is_granny:
   _apply_grandpa_textures(model)
+ _fit_model_to_capsule(model, 1.78 if is_granny else 1.88)
  _find_animation_player(model)
  if animation_player:
   var names := animation_player.get_animation_list()
@@ -74,6 +72,40 @@ func _load_character_model() -> void:
    animation_player.play(names[0])
    animation_player.speed_scale = 1.0
  model_loaded = true
+
+func _fit_model_to_capsule(model: Node3D, target_height: float) -> void:
+ var inverse := model.global_transform.affine_inverse()
+ var bounds := AABB()
+ var found := false
+ var stack: Array[Node] = [model]
+ while not stack.is_empty():
+  var node: Node = stack.pop_back()
+  if node is MeshInstance3D:
+   var mesh_node := node as MeshInstance3D
+   if mesh_node.mesh:
+    var local_box := mesh_node.get_aabb()
+    var to_model := inverse * mesh_node.global_transform
+    for ix in [0,1]:
+     for iy in [0,1]:
+      for iz in [0,1]:
+       var corner := local_box.position + Vector3(local_box.size.x*ix,local_box.size.y*iy,local_box.size.z*iz)
+       var point := to_model * corner
+       if not found:
+        bounds = AABB(point,Vector3.ZERO)
+        found = true
+       else:
+        bounds = bounds.expand(point)
+  for child in node.get_children():
+   stack.append(child)
+ if not found or bounds.size.y <= 0.001:
+  model.scale = Vector3.ONE
+  return
+ var uniform_scale := target_height / bounds.size.y
+ model.scale = Vector3.ONE * uniform_scale
+ model.position.y -= bounds.position.y * uniform_scale
+ # Keep the imported model centred over its collision capsule.
+ model.position.x -= (bounds.position.x + bounds.size.x*0.5) * uniform_scale
+ model.position.z -= (bounds.position.z + bounds.size.z*0.5) * uniform_scale
 
 func _apply_grandpa_textures(root: Node) -> void:
  var color_tex := load(GRANDPA_COLOR) as Texture2D if ResourceLoader.exists(GRANDPA_COLOR) else null
@@ -201,6 +233,8 @@ func _physics_process(delta: float) -> void:
    wait -= delta
    if wait <= 0.0:
     _wander()
+ if model_loaded and animation_player:
+  animation_player.speed_scale = 1.42 if chasing else (1.0 if moving else 0.78)
  if not model_loaded:
   _animate_fallback(moving,delta)
  if not is_on_floor():
