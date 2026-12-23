@@ -231,46 +231,98 @@ func btn(t,p,s):
  return b
 
 func show_menu():
+ hud.visible=false
  menu=CanvasLayer.new()
+ menu.layer=10
  add_child(menu)
- var shade=ColorRect.new()
- shade.color=Color(.015,.02,.03,.72)
- shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- menu.add_child(shade)
+
+ var backdrop=ColorRect.new()
+ backdrop.color=Color(0.012,0.014,0.018,0.90)
+ backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ menu.add_child(backdrop)
+
+ var top_line=ColorRect.new()
+ top_line.color=Color(0.46,0.22,0.15,0.8)
+ top_line.anchor_left=0.12
+ top_line.anchor_right=0.88
+ top_line.anchor_top=0.22
+ top_line.anchor_bottom=0.22
+ top_line.offset_bottom=2
+ menu.add_child(top_line)
+
+ var center=CenterContainer.new()
+ center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ center.anchor_left=0.12
+ center.anchor_right=0.88
+ center.anchor_top=0.10
+ center.anchor_bottom=0.90
+ menu.add_child(center)
+
+ var stack=VBoxContainer.new()
+ stack.custom_minimum_size=Vector2(470,420)
+ stack.add_theme_constant_override("separation",18)
+ stack.alignment=BoxContainer.ALIGNMENT_CENTER
+ center.add_child(stack)
+
  var title=Label.new()
- title.text="АНТОН\nБАБУШКА И ДЕД"
+ title.text="АНТОН"
  title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
- title.position=Vector2(350,100)
- title.size=Vector2(580,170)
- title.add_theme_font_size_override("font_size",48)
- title.add_theme_color_override("font_color",Color(.9,.78,.67))
- menu.add_child(title)
+ title.add_theme_font_size_override("font_size",64)
+ title.add_theme_color_override("font_color",Color(0.83,0.72,0.62))
+ title.add_theme_color_override("font_shadow_color",Color(0,0,0,0.9))
+ title.add_theme_constant_override("shadow_offset_x",3)
+ title.add_theme_constant_override("shadow_offset_y",4)
+ stack.add_child(title)
+
  var subtitle=Label.new()
- subtitle.text="Сначала всё было спокойно..."
+ subtitle.text="БАБУШКА И ДЕД"
  subtitle.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
- subtitle.position=Vector2(350,265)
- subtitle.size=Vector2(580,40)
- subtitle.add_theme_font_size_override("font_size",20)
- menu.add_child(subtitle)
+ subtitle.add_theme_font_size_override("font_size",25)
+ subtitle.add_theme_color_override("font_color",Color(0.72,0.66,0.59))
+ stack.add_child(subtitle)
+
+ var tagline=Label.new()
+ tagline.text="В этом доме лучше вести себя тихо."
+ tagline.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ tagline.add_theme_font_size_override("font_size",16)
+ tagline.add_theme_color_override("font_color",Color(0.58,0.56,0.53))
+ stack.add_child(tagline)
+
+ var spacer=Control.new()
+ spacer.custom_minimum_size.y=12
+ stack.add_child(spacer)
+
  var play=Button.new()
  play.text="ИГРАТЬ"
- play.position=Vector2(520,390)
- play.size=Vector2(240,70)
- play.add_theme_font_size_override("font_size",26)
+ play.custom_minimum_size=Vector2(360,62)
+ play.add_theme_font_size_override("font_size",24)
  play.pressed.connect(start_game)
- menu.add_child(play)
+ stack.add_child(play)
+
  var settings=Button.new()
  settings.text="НАСТРОЙКИ"
- settings.position=Vector2(520,475)
- settings.size=Vector2(240,58)
+ settings.custom_minimum_size=Vector2(360,54)
+ settings.add_theme_font_size_override("font_size",19)
  settings.pressed.connect(show_settings)
- menu.add_child(settings)
- var hint=Label.new()
- hint.text="WASD — движение  |  E — действие  |  Shift — бег"
- hint.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
- hint.position=Vector2(250,620)
- hint.size=Vector2(780,35)
- menu.add_child(hint)
+ stack.add_child(settings)
+
+ var exit=Button.new()
+ exit.text="ВЫХОД"
+ exit.custom_minimum_size=Vector2(360,48)
+ exit.add_theme_font_size_override("font_size",17)
+ exit.pressed.connect(func(): get_tree().quit())
+ stack.add_child(exit)
+
+ var footer=Label.new()
+ footer.text="ANDROID • FIRST PERSON HORROR"
+ footer.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ footer.anchor_left=0.1
+ footer.anchor_right=0.9
+ footer.anchor_top=0.92
+ footer.anchor_bottom=0.98
+ footer.add_theme_font_size_override("font_size",12)
+ footer.add_theme_color_override("font_color",Color(0.40,0.39,0.37))
+ menu.add_child(footer)
 
 func _load_user_settings():
  settings_config.load("user://settings.cfg")
@@ -354,6 +406,7 @@ func show_settings():
 
 func start_game():
  menu.queue_free()
+ hud.visible=true
  started=true
  player.set_physics_process(true)
  for n in npcs:
