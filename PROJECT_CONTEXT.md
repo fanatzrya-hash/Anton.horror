@@ -237,3 +237,13 @@ The pair is not stylistically identical in technical detail (Granny is extremely
 - `grandparent.gd` now has loaders for the exact Granny GLB and Grandpa FBX paths, imported animation playback, and Grandpa PBR map application. Temporary primitive fallback remains only because the binary model files have not yet been committed.
 - Exact user-supplied files are mounted in the conversation runtime: `Granny.glb`, `Village_Character_Grandpa.fbx`, and Grandpa 4K colour/normal/roughness/metallic maps. The current GitHub connector can write UTF-8 files and create Git blobs from supplied text/base64, but does not expose a binary-file upload action from the mounted container. Do not claim model integration is finished or remove the fallback. The binary transfer is the remaining blocker.
 - The model loader and house changes passed Godot 4.3 import and smoke test, but no physical Android device playback/visual test has been done.
+
+
+## Latest palette build — 2026-12-23
+
+- Latest code revision: `081b97c8aa0b150b34848583f2f06dc10261dd4d`.
+- Android workflow run `51411938826` completed successfully; Android SDK setup, Godot 4.3 import, smoke test, APK export and artifact upload all passed.
+- Artifact ID: `17695208320`, archive size 29,363,400 bytes. APK size 29,606,557 bytes. APK SHA-256: `a08befba3c9ccae918a995ad7af906f4d4470d9e50cdc4266665790ec9864322`.
+- Verified the new APK includes the generated music, house ambience, wood knock and door creak imported audio samples.
+- Latest visual pass moved the house toward the reference's colder old-house look: desaturated grey/charcoal palette, multi-scale aged plaster, repeating wallpaper ornament, and preserved timber floor grain. This is still procedural shading and geometry, not an imported Granny house mesh.
+- No Granny/Grandpa binary model assets are present in this APK. The loaders are committed and tested in their missing-asset fallback state; exact model integration remains blocked on binary upload to the repository.
